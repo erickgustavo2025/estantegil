@@ -9,7 +9,7 @@ registry_image="ghcr.io/erickgustavo2025/estantegil-web"
 image_revision="$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$local_image")"
 [[ "$image_revision" == "$revision" ]] || { echo 'A imagem não corresponde ao commit atual.' >&2; exit 1; }
 registry_config="$(mktemp -d /tmp/estantegil-registry.XXXXXX)"
-trap 'rm -rf -- "$registry_config"' EXIT
+trap 'if [[ -f "$registry_config/config.json" ]]; then unlink "$registry_config/config.json"; fi; rmdir "$registry_config"' EXIT
 gh auth token | docker --config "$registry_config" login ghcr.io --username erickgustavo2025 --password-stdin
 docker tag "$local_image" "$registry_image:$version"
 docker --config "$registry_config" push "$registry_image:$version"

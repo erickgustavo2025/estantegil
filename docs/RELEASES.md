@@ -9,7 +9,18 @@
 | GitHub Release | Notas e arquivos prontos para download |
 | GitHub Packages / GHCR | Imagens de container que podem ser baixadas com Docker |
 
-Aplicação privada no GitHub. O primeiro Package será `ghcr.io/erickgustavo2025/estantegil-web`; conferir sua visibilidade e vínculo ao repositório após publicar. A API receberá um Package próprio quando existir um backend executável. APKs serão anexos de release, nunca arquivos no histórico Git. Não publicar o frontend privado em npm: ele é uma aplicação, não uma biblioteca reutilizável.
+Aplicação privada no GitHub. O Package `ghcr.io/erickgustavo2025/estantegil-web` está publicado, privado e vinculado ao repositório EstanteGil. O workflow deste repositório tem acesso Write ao Package; o uso continua limitado pelas permissões `packages: write` do job e pela disponibilidade do Actions. A API receberá um Package próprio quando existir um backend executável. APKs serão anexos de release, nunca arquivos no histórico Git. Não publicar o frontend privado em npm: ele é uma aplicação, não uma biblioteca reutilizável.
+
+## Primeira publicação verificada
+
+- Versão: `0.1.0-alpha.1`.
+- Commit da imagem: `fc8ec0aab3d2c92fd425277144333985b15037cc`.
+- Tags: `0.1.0-alpha.1` e `sha-fc8ec0aab3d2`; nenhuma tag `latest` publicada.
+- Digest no GHCR: `sha256:960954a3884180cc5b67f83035f520db68d97d202d7112460eb668091aaf31c8`.
+- Download autenticado do registry e execução da imagem verificados com o script de smoke test.
+- [Página do Package](https://github.com/erickgustavo2025/estantegil/pkgs/container/estantegil-web).
+
+O Package é privado. Antes de baixar com Docker, é preciso autenticar o cliente no GHCR com uma credencial autorizada; estar logado no navegador não autentica o Docker. Nenhum token acompanha a imagem ou os arquivos da release.
 
 ## Política de versões
 
