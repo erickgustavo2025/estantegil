@@ -1,0 +1,18 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["apps/web/src"],
+  "locale": "pt-BR",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Scrollbar", "Toast", "CRUD"],
+  "requiredCommands": ["typecheck", "unit", "e2e", "build"],
+  "commands": {
+    "typecheck": "npm --prefix apps/web run typecheck",
+    "unit": "npm --prefix apps/web test",
+    "e2e": "npm --prefix apps/web run test:e2e",
+    "build": "npm --prefix apps/web run build"
+  },
+  "evidence": {
+    "crudFullFlow": "apps/web/tests/flow.spec.ts",
+    "failurePaths": "apps/web/src/domain/demo.test.ts"
+  }
+}

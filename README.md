@@ -3,11 +3,12 @@
   <h1>EstanteGil</h1>
   <p>A biblioteca da escola, da descoberta à devolução.</p>
   <p><strong>Java · Hibernate · PostgreSQL · React · Android</strong></p>
+  <p><a href="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml"><img src="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml/badge.svg" alt="Verificações automatizadas" /></a></p>
 </div>
 
 Protótipo acadêmico de uma biblioteca escolar para a ETE Adv. José David Gil Rodrigues. Alunos descobrem livros e acompanham reservas; monitoria e biblioteca organizam retiradas, devoluções e avisos.
 
-> **Em desenvolvimento.** Este repositório começa pela estrutura e pelos contratos do produto. Os recursos descritos abaixo são o escopo aprovado; a tabela será atualizada conforme a implementação for verificada. Não utiliza dados reais de alunos.
+> **Primeira entrega: prévia interativa.** O frontend já permite percorrer catálogo, reserva, retirada e devolução com dados fictícios em memória. Recarregar reinicia a demonstração. Ainda não há autenticação, persistência Java/Hibernate, leitura de câmera ou APK. As tecnologias no cabeçalho representam a arquitetura alvo.
 
 ## Uma história, dois lados
 
@@ -22,10 +23,12 @@ O QR code tem alternativa manual. A leitura nunca confirma uma entrega automatic
 | Identidade visual | Proposta aprovada |
 | Primeiro acesso por matrícula e nascimento | Planejado |
 | Login por e-mail e senha | Planejado |
-| Catálogo e busca | Planejado |
-| Reserva e comprovante com QR | Planejado |
-| Retirada e devolução | Planejado |
-| Avisos da monitoria | Planejado |
+| Catálogo, busca e categorias | Navegável na prévia |
+| Reserva e comprovante com QR | Funcionam em memória |
+| Retirada manual e devolução | Funcionam em memória |
+| Cancelamento e exemplar danificado | Funcionam em memória |
+| Leitura pela câmera | Pendente de integração Android |
+| Avisos da monitoria | Mural ilustrativo; publicação pendente |
 | APK Android | Planejado |
 | Renovação, fila e relatórios | Evolução futura |
 
@@ -34,13 +37,65 @@ O QR code tem alternativa manual. A leitura nunca confirma uma entrega automatic
 ```text
 apps/
   api/             API Java, regras de negócio e persistência Hibernate
-  web/             React, componentes compartilhados e projeto Android
+  web/
+    public/        Marca e capas ilustrativas
+    src/
+      components/  Componentes e diálogos compartilhados
+      domain/      Tipos, catálogo fictício e regras da demonstração
+      features/    Catálogo, estante, atendimento e mural
+      lib/         Formatação de texto e datas
+      state/       Estado e navegação da demonstração
+      styles/      Tokens e estilos responsivos
+    tests/         Fluxos reproduzíveis no navegador
 docs/              Decisões, arquitetura e instruções
 scripts/           Rotinas reproduzíveis do projeto
 .github/workflows/ Verificações automatizadas
 ```
 
 O projeto anterior em Node.js não foi copiado para este repositório. O backend será Java para cumprir o requisito acadêmico.
+
+## Rodar a prévia
+
+**Requisito:** Node.js 22.12 ou superior. A CI usa Node.js 24.
+
+```bash
+git clone https://github.com/erickgustavo2025/estantegil.git
+cd estantegil/apps/web
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:5173`. O repositório é privado e o clone exige acesso à conta.
+
+Não é necessário configurar `.env`, banco ou credenciais nesta etapa. Fontes e imagens estão incluídas no projeto; depois de instalar as dependências, a prévia não depende de serviços externos.
+
+### Experimentar o percurso
+
+1. Abra **Dom Casmurro** no catálogo e escolha **Reservar livro**.
+2. Confira o QR e anote o código da reserva.
+3. Feche o comprovante e selecione **Ver como equipe**, na faixa da demonstração.
+4. Digite o código, confira o registro e clique em **Confirmar retirada**.
+5. Na aba **Devoluções**, abra o empréstimo e registre o retorno.
+6. Use **Ver como aluno** para conferir a disponibilidade atualizada.
+
+A troca de visão é uma ferramenta explícita da prévia, não uma implementação de autorização. O QR é gerado a partir do código demonstrativo; a leitura pela câmera está identificada como indisponível. A API deverá repetir todas as validações no servidor.
+
+## Verificar
+
+Na pasta `apps/web`:
+
+```bash
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Os testes cobrem limites, expiração, bloqueio de cópias, cancelamento, repetição de confirmação, devolução com danos e o percurso no navegador em desktop e dimensão de Android. A simulação de tela móvel não substitui o teste do APK em aparelho real.
+
+Para visualizar o build de produção: `npm run preview`. As verificações também são executadas no GitHub Actions em pushes para `main` e pull requests.
 
 ## Desenvolvimento responsável
 
@@ -57,5 +112,9 @@ O projeto anterior em Node.js não foi copiado para este repositório. O backend
 - [Decisões de segurança](docs/SEGURANCA.md)
 - [Identidade visual](DESIGN.md)
 - [Contrato de experiência](UX-CONTRACT.md)
+- [Arquitetura](docs/ARQUITETURA.md)
+- [Assets e créditos](docs/ASSETS.md)
 
-As instruções de execução serão adicionadas junto dos primeiros serviços executáveis.
+## Próxima etapa
+
+Implementar a API Java/Hibernate, conectar o primeiro acesso solicitado e persistir o fluxo de circulação. Em seguida, integrar câmera, preparar o APK Android e publicar a API com HTTPS em endereço fornecido pelo provedor.

@@ -26,9 +26,9 @@ spacing:
   page-max: '1184px'
 components:
   button:
-    borderRadius: '12px'
+    rounded: '12px'
   dialog:
-    borderRadius: '20px'
+    rounded: '20px'
 ---
 
 # EstanteGil

@@ -10,7 +10,7 @@ Navegação e ações em memória com alunos fictícios. Banner persistente info
 
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 | --- | --- | --- | --- | --- |
-| Form | `components/ui.tsx` Field | UX-CONTRACT.md | texto, senha, busca | teste de interação |
+| Form | `features/service/ServicePage.tsx`, campo de código | UX-CONTRACT.md | texto | teste de interação |
 | Scrollbar | `styles/global.css` | DESIGN.md | global | inspeção CSS |
 | Toast | `components/ui.tsx` Feedback | UX-CONTRACT.md | status, erro | live region |
 | CRUD | `domain/demo.ts` e App | docs/PRODUTO.md | reserva, retirada, devolução | testes de domínio e fluxo |

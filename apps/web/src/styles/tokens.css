@@ -1,0 +1,24 @@
+:root {
+  --primary: #123c70;
+  --primary-hover: #0a2c56;
+  --background: #f7f9fc;
+  --surface: #fff;
+  --ink: #182b44;
+  --muted: #5e6d80;
+  --border: #dce3ec;
+  --accent: #ffca37;
+  --success: #13765a;
+  --danger: #b3313c;
+  --info-bg: #eaf1fa;
+  --success-bg: #e8f3ed;
+  --warning-bg: #fff5d7;
+  --danger-bg: #fff0f0;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --scroll-thumb: #acb8c7;
+  --scroll-track: #f0f3f8;
+  --scroll-hover: #657891;
+  --page-max: 1184px;
+}
