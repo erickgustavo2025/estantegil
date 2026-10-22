@@ -97,6 +97,16 @@ Os testes cobrem limites, expiração, bloqueio de cópias, cancelamento, repeti
 
 Para visualizar o build de produção: `npm run preview`. As verificações também são executadas no GitHub Actions em pushes para `main` e pull requests.
 
+## Releases e Packages
+
+As prévias usam versões como `v0.1.0-alpha.1`. Cada release reúne notas, o site compilado, uma imagem Docker carregável e checksums SHA-256. A imagem no GHCR usa a mesma versão; pré-releases não alteram `latest`.
+
+- [Releases e downloads](https://github.com/erickgustavo2025/estantegil/releases)
+- [Política e processo de publicação](docs/RELEASES.md)
+- [Histórico de versões](CHANGELOG.md)
+
+Também é possível compilar e executar a prévia com `docker compose up --build -d`, abrindo `http://localhost:8080`. A API e o APK serão distribuídos quando estiverem implementados.
+
 ## Desenvolvimento responsável
 
 - Dados demonstrativos serão fictícios e separados da operação real.

@@ -1,0 +1,52 @@
+name: Release e Package
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Conferir versão
+        run: node scripts/check-version.mjs "$GITHUB_REF_NAME"
+      - name: Instalar dependências
+        run: npm --prefix apps/web ci
+      - name: Preparar e verificar distribuição
+        run: bash scripts/build-release.sh "$GITHUB_REF_NAME"
+      - name: Publicar imagem no GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/publish-package.sh "$GITHUB_REF_NAME"
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo 'A release já existe. Seus anexos serão preservados.'
+            exit 0
+          fi
+          release_flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            release_flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --title "EstanteGil $GITHUB_REF_NAME" \
+            --notes-file "docs/releases/$GITHUB_REF_NAME.md" \
+            "${release_flags[@]}" \
+            .local/releases/"$GITHUB_REF_NAME"/*
