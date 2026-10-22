@@ -1,0 +1,49 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+google-services.json
+local.properties
+key.properties
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies and generated output
+node_modules/
+dist/
+target/
+build/
+.gradle/
+.m2/
+*.apk
+*.aab
+*.class
+*.log
+
+# Local databases, temporary experiments and verification output
+data/
+tmp/
+.local/
+.cache/
+coverage/
+playwright-report/
+test-results/
+premium-audit.json
+*.db
+*.sqlite*
+*.dump
+*.sql.gz
+
+# Android generated files; source and Gradle wrapper are versioned
+apps/web/android/.cxx/
+apps/web/android/captures/
+apps/web/android/app/src/main/assets/public/
+apps/web/android/app/src/main/assets/capacitor.config.json
+apps/web/android/app/src/main/assets/capacitor.plugins.json
