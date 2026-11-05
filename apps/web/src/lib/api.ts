@@ -1,4 +1,5 @@
 import type { Book, Circulation, Person, Policy } from '../domain/types';
+import { apiBase, canChooseServer } from './server';
 
 export class ApiError extends Error {
   constructor(
@@ -31,9 +32,12 @@ export function setToken(next: string | null) {
 export const hasToken = () => token !== null;
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const base = apiBase();
+  if (!base && canChooseServer())
+    throw new ApiError('Informe o endereço do servidor da biblioteca para continuar.', 0);
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${base}/api${path}`, {
       method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),

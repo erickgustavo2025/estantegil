@@ -181,6 +181,15 @@
   min-height: 44px;
   font-size: 13px;
 }
+.server-choice {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+}
+
 @media (max-width: 900px) {
   .auth-layout {
     grid-template-columns: 1fr;

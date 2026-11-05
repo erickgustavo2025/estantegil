@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, LogIn, UserRoundCheck } from 'lucide-react';
 import type { Person } from '../../domain/types';
 import { Feedback } from '../../components/ui';
+import { apiBase, canChooseServer, chooseServer } from '../../lib/server';
 import type { AuthModel } from '../../state/useAuth';
 
 type View = 'login' | 'first-access' | 'register' | 'recover';
@@ -130,6 +131,9 @@ export function AuthPage({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [server, setServer] = useState(apiBase);
+  const [serverError, setServerError] = useState('');
+  const [serverSaved, setServerSaved] = useState(apiBase() !== '');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -209,7 +213,38 @@ export function AuthPage({
           <p className="intro">{copy.intro}</p>
           {notice && <Feedback message={notice} />}
           {error && <Feedback message={error} error />}
-          <form onSubmit={submit} noValidate={false}>
+          {canChooseServer() && (
+            <form
+              className="server-choice"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const problem = chooseServer(server);
+                setServerError(problem ?? '');
+                setServerSaved(!problem);
+                if (!problem) setServer(apiBase());
+              }}
+            >
+              <Field
+                id="server"
+                label="Servidor da biblioteca"
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                value={server}
+                onChange={(event) => {
+                  setServer(event.target.value);
+                  setServerSaved(false);
+                }}
+                error={serverError}
+                hint={serverSaved ? 'Endereço salvo neste aparelho.' : 'Peça o endereço à equipe.'}
+                required
+              />
+              <button className="button secondary" type="submit">
+                Salvar servidor
+              </button>
+            </form>
+          )}
+          <form onSubmit={submit}>
             {identity && (
               <>
                 <Field
