@@ -10,9 +10,14 @@ flowchart LR
 
 Monorepositório com `apps/web` e `apps/api`. A interface compartilha componentes entre web e Android. Uma API concentra autenticação, autorização, regras e transações. O banco guarda obras, exemplares, alunos, contas, reservas, empréstimos e avisos.
 
-## Primeira etapa
+## Estado atual
 
-A prévia visual roda apenas em React. O adaptador `domain/demo.ts` deixa explícito que o estado é fictício e volátil. Não é backend de produção nem substituto para Hibernate. O contrato de transições pode ser reaproveitado como casos de teste da API.
+A API Java (`apps/api`) está implementada: Spring Boot 3.5, Hibernate/JPA, Flyway e PostgreSQL. O frontend não guarda regra de negócio nem dados: lê tudo da API e mostra o que o servidor decide. O perfil `demo` da API cria acervo, alunos e uma conta de equipe fictícios. O contrato de transições da antiga prévia em memória virou casos de teste da API.
+
+- Disponibilidade, limite de livros e prazos são decididos no servidor, em transação. Índices únicos parciais impedem duas reservas ativas da mesma cópia mesmo sob concorrência.
+- Autorização por papel (aluno ou equipe) em cada rota; o aluno nunca recebe o exemplar interno nem dados de outros alunos.
+- Sessão por token aleatório em `Authorization: Bearer`, com hash no banco e revogação. Sem cookies, então sem CSRF.
+- Em desenvolvimento, o Vite encaminha `/api` para a API, e para o navegador tudo é uma só origem. Em produção, o servidor web deve fazer o mesmo.
 
 ## Publicação
 
