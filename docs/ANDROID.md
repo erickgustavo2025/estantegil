@@ -1,0 +1,40 @@
+# App Android
+
+O app é a mesma interface web empacotada com Capacitor 8 (`apps/web/android`). Ícones e telas de abertura saem da marca aprovada com `scripts/android-assets.py`.
+
+## Baixar o APK de teste
+
+Cada push e pull request gera um APK de debug no GitHub Actions (job `android`). Na página da execução, em **Artifacts**, baixe `estantegil-debug-apk`. Ele fica disponível por 14 dias e não é assinado para loja: o Android vai pedir permissão para instalar apps de fontes desconhecidas.
+
+## Apontar para a API
+
+O app precisa de uma API acessível pela rede:
+
+- **Com endereço embutido:** defina a variável de repositório `ANDROID_API_URL` (por exemplo, `https://api.exemplo.com`). Os próximos APKs já saem com ela.
+- **Sem endereço embutido:** a tela de entrada mostra **Servidor da biblioteca**. Para testar na rede local, suba o `compose` no computador e informe `http://<IP do computador>:8080`.
+
+A API precisa aceitar a origem do app. No `.env` do servidor, use `CORS_ALLOWED_ORIGINS=http://localhost`.
+
+O build de debug aceita HTTP para facilitar o teste na rede local. O build de release só aceita HTTPS.
+
+## Câmera
+
+A leitura do QR usa a câmera pelo próprio WebView, com a permissão `CAMERA` declarada como opcional. Se a pessoa negar o acesso, o leitor explica isso e oferece o código manual. Ler o QR só localiza a reserva: a entrega continua sendo confirmada pela equipe.
+
+## Gerar localmente
+
+Requer JDK 21 e Android SDK (Android Studio instala os dois).
+
+```bash
+cd apps/web
+npm ci
+VITE_API_URL=https://api.exemplo.com npm run android:apk
+```
+
+O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Pendente
+
+- **Assinatura de release:** precisa de uma keystore criada e guardada por vocês, fora do repositório, e configurada como segredo da CI.
+- **Sessão:** o token fica no `sessionStorage` do WebView e some quando o app é fechado. Para manter a sessão, o próximo passo é o armazenamento seguro do Android.
+- **Aparelho real:** os testes rodam em navegador com tamanho de Android e câmera simulada. O APK foi compilado na CI, mas ainda não foi testado num aparelho.

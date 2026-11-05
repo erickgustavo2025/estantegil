@@ -17,7 +17,10 @@ A API Java (`apps/api`) está implementada: Spring Boot 3.5, Hibernate/JPA, Flyw
 - Disponibilidade, limite de livros e prazos são decididos no servidor, em transação. Índices únicos parciais impedem duas reservas ativas da mesma cópia mesmo sob concorrência.
 - Autorização por papel (aluno ou equipe) em cada rota; o aluno nunca recebe o exemplar interno nem dados de outros alunos.
 - Sessão por token aleatório em `Authorization: Bearer`, com hash no banco e revogação. Sem cookies, então sem CSRF.
-- Em desenvolvimento, o Vite encaminha `/api` para a API, e para o navegador tudo é uma só origem. Em produção, o servidor web deve fazer o mesmo.
+- Em desenvolvimento, o Vite encaminha `/api` para a API. No `compose`, o nginx faz o mesmo, preservando o `Host`: para a API, o site é sempre da mesma origem. O banco só existe na rede interna do `compose`.
+- O app Android (Capacitor) roda a mesma interface com origem `http://localhost` e fala com a API pelo endereço embutido no build ou informado na tela de entrada. Essa origem precisa estar em `CORS_ALLOWED_ORIGINS`.
+- Perfis: aluno; monitoria (atendimento e mural); bibliotecária (atendimento, mural e acervo em `/api/admin`).
+- A leitura de QR é feita no navegador (jsQR sobre a câmera), igual no site e no app, sem plugin nativo.
 
 ## Publicação
 

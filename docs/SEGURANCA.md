@@ -10,13 +10,18 @@ Já implementado na API:
 - Limite de tentativas por matrícula e por e-mail (5 falhas, bloqueio de 15 minutos), gravado em transação própria. Mensagens genéricas para dado errado ou e-mail inexistente, com hash descartável para igualar o tempo de resposta.
 - Códigos de reserva aleatórios (8 caracteres, 32 símbolos), de uso restrito ao estado da reserva.
 - Disponibilidade e limites dentro de transações, com índices únicos parciais como última barreira.
+- Recuperação de senha por link: token aleatório de 256 bits, guardado só como hash, válido por 30 minutos e uma única vez. Um link novo cancela os anteriores; usar o link encerra todas as sessões. O link nunca é registrado em log.
+- Gestão do acervo só para a bibliotecária; monitoria e alunos recebem 403.
+- Contêineres sem root, com sistema de arquivos somente leitura e sem capacidades extras; o banco não publica portas.
+- APK de release só aceita HTTPS; o de debug libera HTTP para testes na rede local. Backup do app desligado.
 - CORS fechado por padrão; erros sem detalhes internos; `GET /actuator/health` é o único endpoint de gestão exposto.
 
 Limitações conhecidas, a tratar antes de uso real:
 
 - O limite de tentativas é por matrícula e por e-mail, não por IP: não impede quem testa muitas matrículas diferentes.
-- A recuperação de senha usa matrícula e nascimento, o mesmo conhecimento do primeiro acesso. A versão real deve enviar um link temporário de uso único por e-mail.
-- O front guarda o token em `sessionStorage` (some ao fechar a aba). Isso o deixa legível por scripts da própria página; o app Android deve usar armazenamento seguro do sistema.
+- A recuperação por matrícula e nascimento continua disponível como alternativa ao link por e-mail e é tão fraca quanto o primeiro acesso. Se a escola tiver SMTP, vale desligá-la.
+- Quem pede o link recebe sempre a mesma resposta, mas o tempo de resposta pode ser um pouco maior quando a conta existe (há envio de e-mail).
+- O front guarda o token em `sessionStorage` (some ao fechar a aba ou o app). Isso o deixa legível por scripts da própria página; o app Android deve passar a usar o armazenamento seguro do sistema.
 - Sem HTTPS, sem hospedagem pública e sem backup do banco: nada disso foi configurado.
 - As contas e o acervo do perfil `demo` são fictícios, com a senha da equipe versionada em `application-demo.yml`. Esse perfil não pode rodar em produção.
 

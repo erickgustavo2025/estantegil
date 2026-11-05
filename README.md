@@ -8,7 +8,7 @@
 
 Protótipo acadêmico de uma biblioteca escolar para a ETE Adv. José David Gil Rodrigues. Alunos descobrem livros e acompanham reservas; monitoria e biblioteca organizam retiradas, devoluções e avisos.
 
-> **Prévia com backend real.** O frontend conversa com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas e empréstimos. Os dados do acervo e das pessoas são fictícios. Ainda não há leitura de câmera, APK, envio de e-mail nem hospedagem pública da API.
+> **Prévia com backend real.** O site e o app Android conversam com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas, empréstimos e avisos. Os dados do acervo e das pessoas são fictícios. A API ainda não está hospedada com HTTPS, e o APK ainda não é assinado para distribuição.
 
 ## Uma história, dois lados
 
@@ -23,15 +23,17 @@ O QR code tem alternativa manual. A leitura nunca confirma uma entrega automatic
 | Identidade visual | Proposta aprovada |
 | Primeiro acesso por matrícula e nascimento | Funciona na API, com limite de tentativas |
 | Login por e-mail e senha | Funciona na API; senha com BCrypt e sessão revogável |
-| Recuperação de senha | Por matrícula e nascimento; por e-mail quando houver envio |
-| Papéis aluno e equipe | Conferidos no servidor em cada requisição |
+| Recuperação de senha | Link por e-mail (com SMTP configurado); matrícula e nascimento como alternativa |
+| Perfis aluno, monitoria e bibliotecária | Conferidos no servidor em cada requisição |
 | Catálogo, busca e categorias | Funciona, com disponibilidade vinda do banco |
 | Reserva e comprovante com QR | Funcionam e persistem no PostgreSQL |
+| Leitura do QR pela câmera | Funciona no site (HTTPS ou localhost) e no app |
 | Retirada manual e devolução | Funcionam e persistem; só a equipe confirma |
 | Cancelamento e exemplar danificado | Funcionam e persistem |
-| Leitura pela câmera | Pendente de integração Android |
-| Avisos da monitoria | Mural ilustrativo; publicação pendente |
-| APK Android | Planejado |
+| Mural de avisos | Monitoria e bibliotecária publicam; todos leem |
+| Cadastro de livros e exemplares | Só a bibliotecária |
+| APK Android | APK de debug gerado na CI; assinatura de release pendente |
+| Implantação com Docker | `compose` com banco, API e site |
 | Renovação, fila e relatórios | Evolução futura |
 
 ## Organização
@@ -78,7 +80,8 @@ O perfil de demonstração cria dados **fictícios**. Eles não aparecem na tela
 | --- | --- |
 | Marina Oliveira (aluna) | Primeiro acesso com matrícula `20260001` e nascimento `14/03/2009` |
 | Luiza Santos (aluna) | Primeiro acesso com matrícula `20260002` e nascimento `02/08/2009` |
-| Equipe da biblioteca | E-mail `equipe@estantegil.test` e senha `biblioteca-demo-26` |
+| Bibliotecária | E-mail `equipe@estantegil.test` e senha `biblioteca-demo-26` |
+| Monitoria | E-mail `monitoria@estantegil.test` e senha `biblioteca-demo-26` |
 
 A senha da equipe vem de `apps/api/src/main/resources/application-demo.yml`. As alunas ainda não têm conta, para que o primeiro acesso possa ser testado.
 
@@ -92,7 +95,9 @@ A senha da equipe vem de `apps/api/src/main/resources/application-demo.yml`. As 
 6. Na aba **Devoluções**, abra o empréstimo e registre o retorno.
 7. Saia e entre de novo como aluna para conferir a disponibilidade atualizada.
 
-Tudo fica no PostgreSQL: recarregar a página mantém a sessão (enquanto a aba estiver aberta) e os dados. O QR é gerado a partir do código da reserva; a leitura pela câmera está identificada como indisponível e nunca confirma uma entrega sozinha.
+Na tela de atendimento, **Escanear QR code** usa a câmera. Para testar sem celular, abra o comprovante em outra tela e aponte a câmera do computador.
+
+Tudo fica no PostgreSQL: recarregar a página mantém a sessão (enquanto a aba estiver aberta) e os dados. O QR é gerado a partir do código da reserva, e lê-lo só localiza a reserva: a entrega é sempre confirmada pela equipe.
 
 ## Verificar
 
@@ -126,7 +131,21 @@ As prévias usam versões como `v0.1.0-alpha.1`. Cada release reúne notas, o si
 - [Política e processo de publicação](docs/RELEASES.md)
 - [Histórico de versões](CHANGELOG.md)
 
-A imagem Docker publicada contém só o frontend. Desde que o login passou a usar a API, ela precisa de uma API acessível em `/api`, e a imagem da API e o `compose` completo ainda não existem: ficam para a etapa de publicação.
+### Rodar tudo com Docker
+
+```bash
+cp .env.example .env        # defina DB_PASSWORD
+docker compose up -d --build --wait
+scripts/smoke-stack.sh      # confere proxy, login, papéis e segurança dos contêineres
+```
+
+O site fica em `http://localhost:8080`, e o nginx encaminha `/api` para a API. O banco não publica portas. Com `API_PROFILE=demo`, sobem os dados fictícios; para uso real, use `API_PROFILE=default` com `BOOTSTRAP_STAFF_EMAIL` e `BOOTSTRAP_STAFF_PASSWORD`. Para a recuperação por e-mail, preencha `MAIL_HOST` e as variáveis vizinhas no `.env`.
+
+A imagem web publicada no GHCR (`v0.1.0-alpha.1`) é anterior à API e só mostra a prévia antiga. As imagens novas ainda não foram publicadas: isso acontece com a próxima tag de versão.
+
+### App Android
+
+Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela CI, apontar o app para a API e o que falta para a assinatura de release.
 
 ## Desenvolvimento responsável
 
@@ -144,8 +163,9 @@ A imagem Docker publicada contém só o frontend. Desde que o login passou a usa
 - [Identidade visual](DESIGN.md)
 - [Contrato de experiência](UX-CONTRACT.md)
 - [Arquitetura](docs/ARQUITETURA.md)
+- [App Android](docs/ANDROID.md)
 - [Assets e créditos](docs/ASSETS.md)
 
 ## Próxima etapa
 
-Preparar o APK Android (Capacitor) com leitura de QR pela câmera, empacotar a API em imagem Docker com um `compose` completo e publicá-la com HTTPS em endereço fornecido pelo provedor. Depois: envio de e-mail para a recuperação de senha, cadastro de acervo e publicação real de avisos.
+Hospedar a API e o site com HTTPS num provedor, assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.
