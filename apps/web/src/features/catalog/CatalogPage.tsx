@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, BookMarked, Clock3, Search, X } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
 import { availableCopies } from '../../domain/demo';
+import { books } from '../../domain/catalog';
 import { dateLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
@@ -21,6 +22,10 @@ export function CatalogPage() {
     filteredBooks,
     open,
   } = useLibraryContext();
+  const featured = books.find((book) => book.recommendation);
+  const fanBooks = featured
+    ? [...books.filter((book) => book.id !== featured.id).slice(0, 2), featured]
+    : [];
   return (
     <>
       <section className="welcome">
@@ -70,6 +75,31 @@ export function CatalogPage() {
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </button>
+      )}
+      {featured && (
+        <section className="featured" aria-labelledby="featured-title">
+          <div className="featured-copy">
+            <span className="featured-tag">
+              <BookMarked size={14} aria-hidden="true" />
+              Escolha da monitoria
+            </span>
+            <h2 id="featured-title">{featured.title}</h2>
+            <p className="featured-author">{featured.author}</p>
+            <p className="featured-quote">{featured.recommendation}</p>
+            <button
+              className="button featured-action"
+              onClick={() => open({ kind: 'book', book: featured })}
+            >
+              Conhecer {featured.title}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="featured-stack" aria-hidden="true">
+            {fanBooks.map((book, index) => (
+              <BookCover key={book.id} book={book} className={`fan fan-${index}`} />
+            ))}
+          </div>
+        </section>
       )}
       <section aria-label="Pesquisar no acervo" className="catalog-search">
         <label className="search-box" htmlFor="catalog-search">

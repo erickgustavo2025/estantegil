@@ -21,4 +21,11 @@
   --scroll-track: #f0f3f8;
   --scroll-hover: #657891;
   --page-max: 1184px;
+  --primary-deep: #0b2a52;
+  --accent-ink: #553d00;
+  --radius-xl: 28px;
+  --shadow-soft: 0 1px 2px #182b440d, 0 8px 24px #182b4414;
+  --shadow-book: 2px 3px 4px #0b1d3626, 8px 14px 28px #0b1d3633;
+  --shadow-lift: 0 2px 4px #182b4414, 0 18px 40px #182b4424;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

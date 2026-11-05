@@ -45,7 +45,7 @@ Fonte canônica de tokens executáveis: `apps/web/src/styles/tokens.css`. Este d
 
 ## Colors
 
-Azul para identidade e ação principal; amarelo para curadoria e expressão da marca, nunca texto de baixo contraste sobre branco. Verde para disponibilidade/sucesso; vermelho para erro. Estados sempre incluem palavras e ícones. Tema inicial claro. Sem gradientes decorativos ou cores por botão.
+Azul para identidade e ação principal; amarelo para curadoria e expressão da marca, nunca texto de baixo contraste sobre branco. Verde para disponibilidade/sucesso; vermelho para erro. Estados sempre incluem palavras e ícones. Tema inicial claro. Sem cores por botão. Gradientes ficam restritos ao destaque da monitoria: brilhos radiais suaves de azul e verde sobre `--primary-deep`; o restante da interface continua com cores sólidas.
 
 ## Typography
 
@@ -57,7 +57,9 @@ Celular: navegação inferior com rótulos, safe areas, busca grande, duas colun
 
 ## Elevation & Depth
 
-Superfícies planas com divisores. Sombras suaves apenas nas capas físicas, navegação móvel e diálogo. Nada de cartões em torno de toda seção.
+Superfícies planas com divisores. Sombras vêm de tokens (`--shadow-soft`, `--shadow-book`, `--shadow-lift`) e ficam nas capas físicas, na busca, no destaque da monitoria, na navegação móvel e no diálogo. As capas têm brilho de lombada e sombra de contato para parecerem livros sobre a estante. Nada de cartões em torno de toda seção.
+
+O catálogo abre com um destaque da monitoria: título, autor, a indicação em citação, uma ação "Conhecer" e capas em leque. O lembrete de devolução vem antes desse destaque. No celular, os detalhes do livro abrem como folha inferior com alça, capa grande no topo e ações fixas no rodapé; no desktop, como diálogo com a capa em painel lateral. A página atrás de um diálogo aberto não rola.
 
 ## Shapes
 
@@ -69,7 +71,7 @@ Botões, campos, modal, estados e busca pertencem a componentes compartilhados. 
 
 Busca oferece limpar, resultados vazios e contagem. Lista usa carregamento explícito se superar a página. Navegação usa botões com estado atual na prévia; URLs por tela quando houver roteamento definitivo. Carregamentos usam indicador com descrição. Feedback persistente nas confirmações; avisos usam `role=status`.
 
-Scrollbar global com track, thumb, hover e forced-colors. Movimento de 160ms só para feedback; respeitar reduced-motion. Sem animação de entrada que atrase controles. Conteúdo: "Reservar livro", "Confirmar retirada", "Registrar devolução"; sem termos de implementação no percurso principal.
+Scrollbar global com track, thumb, hover e forced-colors. Movimento curto (160–350ms, curva `--ease-out`) para feedback, elevação das capas e abertura de diálogos e folhas; respeitar reduced-motion. Sem animação de entrada que atrase controles. Texto da interface com no mínimo 10px, inclusive rótulos e selos. Conteúdo: "Reservar livro", "Confirmar retirada", "Registrar devolução"; sem termos de implementação no percurso principal.
 
 ## Do's and Don'ts
 

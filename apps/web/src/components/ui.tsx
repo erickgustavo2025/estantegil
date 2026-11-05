@@ -18,7 +18,9 @@ export function Modal({
     const dialog = ref.current;
     const previous = document.activeElement as HTMLElement | null;
     dialog?.showModal();
+    document.documentElement.classList.add('modal-open');
     return () => {
+      document.documentElement.classList.remove('modal-open');
       dialog?.close();
       previous?.focus();
     };
