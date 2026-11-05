@@ -14,6 +14,8 @@ public interface PersonRepository extends JpaRepository<PersonEntity, UUID> {
 
     boolean existsByRole(Role role);
 
+    long countByRoleAndActiveTrue(Role role);
+
     /** Trava a linha da pessoa para serializar reservas do mesmo aluno. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PersonEntity p where p.id = :id")

@@ -14,7 +14,7 @@ public interface SessionRepository extends JpaRepository<SessionEntity, String> 
                 p.id, a.id, p.role, p.fullName, p.detail, p.initials)
             from SessionEntity s, AccountEntity a, PersonEntity p
             where s.tokenHash = :hash and s.revokedAt is null and s.expiresAt > :now
-              and a.id = s.accountId and p.id = a.personId
+              and a.id = s.accountId and p.id = a.personId and p.active = true
             """)
     Optional<AuthenticatedUser> findActive(@Param("hash") String hash, @Param("now") Instant now);
 

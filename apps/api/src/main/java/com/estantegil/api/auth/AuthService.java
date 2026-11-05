@@ -33,6 +33,7 @@ public class AuthService {
     private static final String IDENTITY_ERROR =
             "Não conseguimos confirmar esses dados. Confira a matrícula e a data de nascimento ou procure a biblioteca.";
     private static final String LOGIN_ERROR = "E-mail ou senha incorretos.";
+    private static final String INACTIVE = "Esta conta está desativada. Procure a biblioteca.";
 
     private final PersonRepository people;
     private final AccountRepository accounts;
@@ -117,6 +118,8 @@ public class AuthService {
         }
         throttle.clear(key);
         PersonEntity person = people.findById(account.get().getPersonId()).orElseThrow();
+        // Só depois da senha certa: sem ela, conta desativada e inexistente parecem iguais.
+        if (!person.isActive()) throw new ApiException(HttpStatus.FORBIDDEN, INACTIVE);
         return new SessionDto(openSession(account.get().getId()), UserDto.of(person));
     }
 
@@ -149,13 +152,14 @@ public class AuthService {
         throttle.recordFailure(key);
         Optional<AccountEntity> account = accounts.findByEmailIgnoreCase(normalized);
         if (account.isEmpty()) return;
+        PersonEntity person = people.findById(account.get().getPersonId()).orElseThrow();
+        if (!person.isActive()) return;
         Instant now = clock.instant();
         resetTokens.expireAll(account.get().getId(), now);
         String token = randomToken();
         int minutes = properties.mail().resetMinutes();
         resetTokens.save(new PasswordResetToken(
                 hash(token), account.get().getId(), now, now.plus(Duration.ofMinutes(minutes))));
-        PersonEntity person = people.findById(account.get().getPersonId()).orElseThrow();
         String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
         try {
             mailer.send(account.get().getEmail(), person.getFullName().split(" ")[0], link, minutes);
@@ -174,9 +178,28 @@ public class AuthService {
                         HttpStatus.BAD_REQUEST, "Este link é inválido ou expirou. Peça um novo."));
         validatePassword(password);
         AccountEntity account = accounts.findById(token.getAccountId()).orElseThrow();
+        if (!people.findById(account.getPersonId()).map(PersonEntity::isActive).orElse(false)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, INACTIVE);
+        }
         account.setPasswordHash(encoder.encode(password));
         token.use(now);
         sessions.revokeAll(account.getId(), now);
+    }
+
+    /** Desativa ou reativa uma pessoa. Desativar encerra as sessões na hora. */
+    @Transactional
+    public PersonEntity setActive(UUID personId, boolean active, AuthenticatedUser actor) {
+        PersonEntity person = people.lockById(personId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
+        if (!active && person.getId().equals(actor.personId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Você não pode desativar a própria conta.");
+        }
+        if (!active && person.getRole() == Role.LIBRARIAN && people.countByRoleAndActiveTrue(Role.LIBRARIAN) <= 1) {
+            throw new ApiException(HttpStatus.CONFLICT, "A escola precisa de ao menos uma bibliotecária ativa.");
+        }
+        person.setActive(active);
+        if (!active) accounts.findByPersonId(personId).ifPresent(a -> sessions.revokeAll(a.getId(), clock.instant()));
+        return person;
     }
 
     @Transactional
@@ -198,6 +221,7 @@ public class AuthService {
             throttle.recordFailure(key);
             throw new ApiException(HttpStatus.BAD_REQUEST, IDENTITY_ERROR);
         }
+        if (!person.get().isActive()) throw new ApiException(HttpStatus.FORBIDDEN, INACTIVE);
         return person.get();
     }
 
