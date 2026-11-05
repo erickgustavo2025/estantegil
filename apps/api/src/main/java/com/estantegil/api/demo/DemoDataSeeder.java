@@ -14,6 +14,8 @@ import com.estantegil.api.circulation.CirculationEntity;
 import com.estantegil.api.circulation.CirculationRepository;
 import com.estantegil.api.circulation.CirculationState;
 import com.estantegil.api.config.AppProperties;
+import com.estantegil.api.notices.NoticeEntity;
+import com.estantegil.api.notices.NoticeRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -46,6 +48,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final PersonRepository people;
     private final AccountRepository accounts;
     private final CirculationRepository circulation;
+    private final NoticeRepository notices;
     private final PasswordEncoder encoder;
     private final AppProperties properties;
     private final JdbcTemplate jdbc;
@@ -57,6 +60,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             PersonRepository people,
             AccountRepository accounts,
             CirculationRepository circulation,
+            NoticeRepository notices,
             PasswordEncoder encoder,
             AppProperties properties,
             JdbcTemplate jdbc,
@@ -66,6 +70,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         this.people = people;
         this.accounts = accounts;
         this.circulation = circulation;
+        this.notices = notices;
         this.encoder = encoder;
         this.properties = properties;
         this.jdbc = jdbc;
@@ -83,7 +88,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         for (int attempt = 1; ; attempt++) {
             try {
                 jdbc.execute(
-                        "TRUNCATE circulation, sessions, login_throttle, accounts, persons, copies, books RESTART IDENTITY CASCADE");
+                        "TRUNCATE notices, circulation, sessions, login_throttle, accounts, persons, copies, books RESTART IDENTITY CASCADE");
                 break;
             } catch (PessimisticLockingFailureException e) {
                 if (attempt == 5) throw e;
@@ -156,6 +161,15 @@ public class DemoDataSeeder implements CommandLineRunner {
                 UUID.randomUUID(), "EG-MARINA", MARINA, "pequeno-principe-01", "pequeno-principe",
                 CirculationState.BORROWED, now.minus(Duration.ofHours(48)), now.minus(Duration.ofHours(24)),
                 now.plus(Duration.ofHours(120))));
+
+        notices.save(new NoticeEntity(UUID.randomUUID(), NoticeEntity.Kind.CARE,
+                "A próxima leitura também depende de você.",
+                "Use um marcador, cuide das páginas e devolva seu livro à equipe. Percebeu algum dano? Avise no atendimento.",
+                monitor, now.minus(Duration.ofHours(2))));
+        notices.save(new NoticeEntity(UUID.randomUUID(), NoticeEntity.Kind.RECOMMENDATION,
+                "Qual livro você indicaria para um amigo?",
+                "Explore as escolhas da monitoria no catálogo. Uma conversa sobre leitura pode começar com uma indicação sua.",
+                monitor, now.minus(Duration.ofHours(1))));
     }
 
     private static UUID id(String name) {
