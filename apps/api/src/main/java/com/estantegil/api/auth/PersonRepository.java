@@ -16,6 +16,19 @@ public interface PersonRepository extends JpaRepository<PersonEntity, UUID> {
 
     long countByRoleAndActiveTrue(Role role);
 
+    long countByRole(Role role);
+
+    java.util.List<PersonEntity> findAllByRegistrationIn(java.util.Collection<String> registrations);
+
+    @Query("""
+            select p from PersonEntity p
+            where p.role = com.estantegil.api.auth.Role.STUDENT
+              and (lower(p.fullName) like :term or p.registration like :term)
+            order by p.fullName
+            """)
+    java.util.List<PersonEntity> searchStudents(
+            @Param("term") String term, org.springframework.data.domain.Pageable page);
+
     /** Trava a linha da pessoa para serializar reservas do mesmo aluno. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PersonEntity p where p.id = :id")
