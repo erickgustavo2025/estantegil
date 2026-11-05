@@ -27,6 +27,10 @@ server:
     include-stacktrace: never
 
 management:
+  health:
+    # Um SMTP fora do ar não deve derrubar a API: só a recuperação por e-mail fica indisponível.
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:

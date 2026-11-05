@@ -43,6 +43,15 @@ services:
       BOOTSTRAP_STAFF_EMAIL: ${BOOTSTRAP_STAFF_EMAIL:-}
       BOOTSTRAP_STAFF_PASSWORD: ${BOOTSTRAP_STAFF_PASSWORD:-}
       DEMO_RESET_TOKEN: ${DEMO_RESET_TOKEN:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
+      # SMTP para a recuperação de senha. Sem MAIL_HOST, nenhum e-mail é enviado.
+      SPRING_MAIL_HOST: ${MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: ${MAIL_AUTH:-true}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_STARTTLS:-true}
+      ESTANTEGIL_MAIL_FROM: ${MAIL_FROM:-EstanteGil <nao-responda@estantegil.local>}
     depends_on:
       db:
         condition: service_healthy
