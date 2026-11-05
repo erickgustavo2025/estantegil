@@ -1,7 +1,5 @@
 import { ShieldCheck, ScanLine, Keyboard, ArrowRight, ChevronRight, Info } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
-import { books } from '../../domain/catalog';
-import { findByCode } from '../../domain/demo';
 import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState } from '../../components/ui';
@@ -9,7 +7,9 @@ export function ServicePage() {
   const {
     headingRef,
     open,
-    library,
+    books,
+    busy,
+    findCode,
     code,
     codeRef,
     setCode,
@@ -59,19 +59,7 @@ export function ServicePage() {
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              const record = findByCode(library, code);
-              if (!record) {
-                setCodeError(
-                  'Código não encontrado. Confira os caracteres ou abra uma solicitação da lista.',
-                );
-                codeRef.current?.focus();
-                return;
-              }
-              setCodeError('');
-              open({
-                kind: record.state === 'RESERVED' ? 'checkout' : 'return',
-                id: record.id,
-              });
+              void findCode();
             }}
           >
             <label className="field-label" htmlFor="reservation-code">
@@ -93,7 +81,12 @@ export function ServicePage() {
                 aria-invalid={!!codeError}
                 aria-describedby={codeError ? 'code-error' : undefined}
               />
-              <button className="icon-button" type="submit" aria-label="Buscar código">
+              <button
+                className="icon-button"
+                type="submit"
+                aria-label="Buscar código"
+                disabled={busy}
+              >
                 <ArrowRight size={20} />
               </button>
             </div>
@@ -134,7 +127,8 @@ export function ServicePage() {
           {(serviceTab === 'holds' ? held : borrowed).length ? (
             <div className="queue-list">
               {(serviceTab === 'holds' ? held : borrowed).map((record) => {
-                const book = books.find((b) => b.id === record.bookId)!;
+                const book = books.find((b) => b.id === record.bookId);
+                if (!book) return null;
                 return (
                   <button
                     className="queue-item"

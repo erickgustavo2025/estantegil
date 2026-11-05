@@ -1,4 +1,6 @@
-import { ArrowRight, Info, ShieldCheck, Users } from 'lucide-react';
+import { Info, LogOut, ShieldCheck } from 'lucide-react';
+import { useAuth } from './state/useAuth';
+import { AuthPage } from './features/auth/AuthPage';
 import { LibraryContext, useLibrary } from './state/useLibrary';
 import { Feedback } from './components/ui';
 import { LibraryDialogs } from './components/LibraryDialogs';
@@ -7,25 +9,41 @@ import { ShelfPage } from './features/shelf/ShelfPage';
 import { ServicePage } from './features/service/ServicePage';
 import { NoticesPage } from './features/notices/NoticesPage';
 export default function App() {
-  const model = useLibrary();
-  const { staff, page, toggleView, navigate, navItems, feedback } = model;
+  const auth = useAuth();
+  const model = useLibrary(auth.user);
+  const { staff, page, navigate, navItems, feedback, enter } = model;
+  const { user } = auth;
+  if (auth.restoring)
+    return (
+      <div className="boot" role="status">
+        Carregando…
+      </div>
+    );
+  const banner = (
+    <div className="demo-banner">
+      <span>
+        <Info size={15} aria-hidden="true" />
+        <strong>Prévia interativa</strong>
+        <span className="demo-explanation"> · Dados fictícios de demonstração.</span>
+      </span>
+    </div>
+  );
+  if (!user)
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          Ir para o conteúdo
+        </a>
+        {banner}
+        <AuthPage auth={auth} onEnter={(person) => enter(person.role)} />
+      </>
+    );
   return (
     <LibraryContext.Provider value={model}>
       <a className="skip-link" href="#main">
         Ir para o conteúdo
       </a>
-      <div className="demo-banner">
-        <span>
-          <Info size={15} aria-hidden="true" />
-          <strong>Prévia interativa</strong>
-          <span className="demo-explanation"> · Dados fictícios. Reinicia ao recarregar.</span>
-        </span>
-        <button onClick={toggleView}>
-          <Users size={15} aria-hidden="true" />
-          {staff ? 'Ver como aluno' : 'Ver como equipe'}
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      </div>
+      {banner}
       <header className="site-header">
         <div className="header-inner">
           <button
@@ -58,20 +76,28 @@ export default function App() {
           </nav>
           <div className="profile">
             <div className="profile-text">
-              <strong>{staff ? 'Equipe da biblioteca' : 'Marina Oliveira'}</strong>
-              <small>{staff ? 'Visão de atendimento' : '2º ano · DS'}</small>
+              <strong>{user.name}</strong>
+              <small>{user.detail}</small>
             </div>
             <span className={`avatar ${staff ? 'staff-avatar' : ''}`} aria-hidden="true">
-              {staff ? <ShieldCheck size={21} /> : 'MO'}
+              {staff ? <ShieldCheck size={21} /> : user.initials}
             </span>
+            <button
+              className="logout"
+              onClick={() => void auth.signOut()}
+              aria-label="Sair da conta"
+            >
+              <LogOut size={18} aria-hidden="true" />
+              <span>Sair</span>
+            </button>
           </div>
         </div>
       </header>
       <main id="main" className="page-wrap">
         {feedback && <Feedback {...feedback} />}
         {page === 'catalog' && <CatalogPage />}
-        {page === 'shelf' && <ShelfPage />}
-        {page === 'service' && <ServicePage />}
+        {page === 'shelf' && !staff && <ShelfPage />}
+        {page === 'service' && staff && <ServicePage />}
         {page === 'notices' && <NoticesPage />}
         <footer className="page-footer">
           <span>
