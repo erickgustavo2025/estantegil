@@ -82,10 +82,6 @@ test('código inválido preserva valor e informa recuperação', async ({ page }
   await expect(page.getByRole('alert')).toContainText('Código não encontrado');
   await expect(input).toHaveValue('INVALIDO');
   await expect(input).toBeFocused();
-  await page.getByRole('button', { name: 'Escanear QR code' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Nesta prévia');
-  await page.getByRole('button', { name: 'Usar código manual' }).click();
-  await expect(input).toBeFocused();
 });
 
 test('catálogo não cria rolagem horizontal', async ({ page }) => {
@@ -142,4 +138,18 @@ test('recuperação de senha troca a senha e permite entrar', async ({ page }) =
   await expect(page.getByRole('status')).toContainText('Senha atualizada');
   await signIn(page, 'marina@exemplo.com', 'nova-senha-22');
   await expect(page.getByRole('heading', { name: /Sua próxima história/ })).toBeVisible();
+});
+
+test('a equipe lê o QR pela câmera e ainda confirma a entrega', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Escanear QR code' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Conferir retirada' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(dialog).toContainText('Luiza Santos');
+  await expect(dialog).toContainText('EG-LUIZA1');
+  await dialog.getByRole('button', { name: 'Confirmar retirada' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Retirada registrada');
 });

@@ -3,3 +3,5 @@
 *.jpg binary
 *.woff2 binary
 *.jar binary
+*.mjpeg binary
+*.bat text eol=crlf
