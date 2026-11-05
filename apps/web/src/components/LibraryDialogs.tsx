@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useLibraryContext } from '../state/useLibrary';
-import { availableCopies, cancel, checkout, policy, returnBook } from '../domain/demo';
+import { api } from '../lib/api';
 import { dateLabel, timeLabel } from '../lib/format';
 import { BookCover } from './BookCover';
 import { Feedback, Modal, Status } from './ui';
@@ -19,8 +19,9 @@ export function LibraryDialogs() {
     dialog,
     close,
     open,
-    library,
+    policy,
     staff,
+    busy,
     dialogError,
     makeReservation,
     selectedRecord,
@@ -42,10 +43,8 @@ export function LibraryDialogs() {
               <span className="eyebrow">{dialog.book.category}</span>
               <h3>{dialog.book.title}</h3>
               <p className="detail-author">{dialog.book.author}</p>
-              <Status tone={availableCopies(library, dialog.book.id).length ? 'success' : 'muted'}>
-                {availableCopies(library, dialog.book.id).length
-                  ? 'Disponível para reservar'
-                  : 'Indisponível no momento'}
+              <Status tone={dialog.book.available ? 'success' : 'muted'}>
+                {dialog.book.available ? 'Disponível para reservar' : 'Indisponível no momento'}
               </Status>
               <p className="book-description">{dialog.book.description}</p>
               <div className="book-facts">
@@ -78,12 +77,10 @@ export function LibraryDialogs() {
             {!staff && (
               <button
                 className="button primary"
-                disabled={!availableCopies(library, dialog.book.id).length}
-                onClick={() => makeReservation(dialog.book)}
+                disabled={!dialog.book.available || busy}
+                onClick={() => void makeReservation(dialog.book)}
               >
-                {availableCopies(library, dialog.book.id).length
-                  ? 'Reservar livro'
-                  : 'Indisponível'}
+                {dialog.book.available ? 'Reservar livro' : 'Indisponível'}
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
             )}
@@ -174,7 +171,7 @@ export function LibraryDialogs() {
               <BookCover book={selectedBook} />
               <div>
                 <h3>{selectedBook.title}</h3>
-                <p>{selectedRecord.studentName}</p>
+                <p>{selectedRecord.studentName ?? ''}</p>
                 <code>{selectedRecord.code}</code>
               </div>
             </div>
@@ -221,22 +218,23 @@ export function LibraryDialogs() {
               </button>
               <button
                 className={`button ${dialog.kind === 'cancel' ? 'danger' : 'primary'}`}
-                onClick={() => {
-                  const result =
+                disabled={busy}
+                onClick={async () => {
+                  const run =
                     dialog.kind === 'checkout'
-                      ? checkout(library, selectedRecord.id)
+                      ? () => api.checkout(selectedRecord.id)
                       : dialog.kind === 'return'
-                        ? returnBook(library, selectedRecord.id, damaged)
-                        : cancel(library, selectedRecord.id);
+                        ? () => api.returnBook(selectedRecord.id, damaged)
+                        : () => api.cancel(selectedRecord.id);
                   const message =
                     dialog.kind === 'checkout'
-                      ? 'Retirada registrada na demonstração. O prazo já aparece na estante do aluno.'
+                      ? 'Retirada registrada. O prazo já aparece na estante do aluno.'
                       : dialog.kind === 'return'
                         ? damaged
                           ? 'Devolução registrada. O exemplar danificado ficou indisponível.'
                           : 'Devolução registrada. O exemplar está disponível novamente.'
                         : 'Reserva cancelada. O exemplar voltou ao acervo disponível.';
-                  if (apply(result, message)) close();
+                  if (await apply(run, message)) close();
                 }}
               >
                 {dialog.kind === 'checkout'

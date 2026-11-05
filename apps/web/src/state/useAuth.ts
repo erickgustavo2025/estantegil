@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import { api, ApiError, hasToken, setToken } from '../lib/api';
+import type { Person } from '../domain/types';
+
+type Outcome<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+
+async function attempt<T>(run: () => Promise<T>): Promise<Outcome<{ value: T }>> {
+  try {
+    return { ok: true, value: await run() };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.',
+    };
+  }
+}
+
+export function useAuth() {
+  const [user, setUser] = useState<Person | null>(null);
+  const [restoring, setRestoring] = useState(hasToken());
+
+  useEffect(() => {
+    if (!hasToken()) return;
+    let active = true;
+    api
+      .me()
+      .then((person) => active && setUser(person))
+      .catch(() => setToken(null))
+      .finally(() => active && setRestoring(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function enter(run: () => Promise<Person>): Promise<Outcome<{ person: Person }>> {
+    const result = await attempt(run);
+    if (!result.ok) return result;
+    setUser(result.value);
+    return { ok: true, person: result.value };
+  }
+  return {
+    user,
+    restoring,
+    signIn: (email: string, password: string) => enter(() => api.login(email, password)),
+    signUp: (registration: string, birthDate: string, email: string, password: string) =>
+      enter(() => api.register(registration, birthDate, email, password)),
+    async verifyFirstAccess(registration: string, birthDate: string) {
+      const result = await attempt(() => api.firstAccess(registration, birthDate));
+      return result.ok ? { ok: true as const, firstName: result.value.firstName } : result;
+    },
+    async recover(registration: string, birthDate: string, password: string) {
+      const result = await attempt(() => api.resetPassword(registration, birthDate, password));
+      return result.ok ? { ok: true as const } : result;
+    },
+    async signOut() {
+      await attempt(() => api.logout());
+      setUser(null);
+    },
+  };
+}
+export type AuthModel = ReturnType<typeof useAuth>;

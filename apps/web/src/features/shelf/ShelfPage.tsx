@@ -1,12 +1,10 @@
 import { BookMarked, QrCode, CalendarDays, ArrowRight, Info } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
-import { books } from '../../domain/catalog';
-import { policy } from '../../domain/demo';
 import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 export function ShelfPage() {
-  const { headingRef, personal, open, navigate } = useLibraryContext();
+  const { headingRef, personal, books, policy, open, navigate } = useLibraryContext();
   return (
     <>
       <div className="page-heading">
@@ -25,12 +23,13 @@ export function ShelfPage() {
           <QrCode size={19} aria-hidden="true" />
           {personal.filter((r) => r.state === 'RESERVED').length} reservado
         </span>
-        <small>Até {policy.maxActive} livros por vez na demonstração</small>
+        <small>Até {policy.maxActive} livros por vez</small>
       </div>
       <div className="shelf-list">
         {personal.length ? (
           personal.map((record) => {
-            const book = books.find((b) => b.id === record.bookId)!;
+            const book = books.find((b) => b.id === record.bookId);
+            if (!book) return null;
             return (
               <article className="shelf-item" key={record.id}>
                 <BookCover book={book} />

@@ -1,8 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Bell, BookMarked, BookOpen, ClipboardList } from 'lucide-react';
-import { books } from '../domain/catalog';
-import { createDemo, isActive, reserve, student } from '../domain/demo';
-import type { Book, Result } from '../domain/types';
+import { api, ApiError } from '../lib/api';
+import type { Book, Circulation, Person, Policy } from '../domain/types';
 import { searchText } from '../lib/format';
 
 type Page = 'catalog' | 'shelf' | 'notices' | 'service';
@@ -13,10 +20,22 @@ type Dialog =
   | { kind: 'scanner' }
   | null;
 
-export function useLibrary() {
-  const [library, setLibrary] = useState(createDemo);
+const fallbackPolicy: Policy = { maxActive: 2, loanDays: 7, holdHours: 24 };
+const messageOf = (error: unknown) =>
+  error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.';
+
+export function useLibrary(user: Person | null) {
+  const staff = user?.role === 'STAFF';
+  const [books, setBooks] = useState<Book[]>([]);
+  const [policy, setPolicy] = useState<Policy>(fallbackPolicy);
+  const [personal, setPersonal] = useState<Circulation[]>([]);
+  const [held, setHeld] = useState<Circulation[]>([]);
+  const [borrowed, setBorrowed] = useState<Circulation[]>([]);
+  const [found, setFound] = useState<Circulation[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [page, setPage] = useState<Page>('catalog');
-  const [staff, setStaff] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Todos');
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -33,7 +52,41 @@ export function useLibrary() {
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
   }, [page]);
-  const personal = library.circulation.filter((r) => r.studentId === student.id && isActive(r));
+
+  const refresh = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const [nextBooks, nextPolicy] = await Promise.all([api.books(), api.policy()]);
+      setBooks(nextBooks);
+      setPolicy(nextPolicy);
+      if (user.role === 'STAFF') {
+        const [holds, loans] = await Promise.all([api.holds(), api.loans()]);
+        setHeld(holds);
+        setBorrowed(loans);
+      } else {
+        setPersonal(await api.mine());
+      }
+      setLoadError('');
+    } catch (error) {
+      setLoadError(messageOf(error));
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    // Carrega do servidor ao entrar; sem usuário, descarta tudo o que era da sessão anterior.
+    if (user) void refresh();
+    else {
+      setBooks([]);
+      setPersonal([]);
+      setHeld([]);
+      setBorrowed([]);
+      setFound([]);
+    }
+  }, [user, refresh]);
+
   const currentLoan = personal.find((r) => r.state === 'BORROWED');
   const loanBook = books.find((b) => b.id === currentLoan?.bookId);
   const filteredBooks = useMemo(
@@ -43,12 +96,12 @@ export function useLibrary() {
           (category === 'Todos' || category === book.category) &&
           searchText(`${book.title} ${book.author}`).includes(searchText(query.trim())),
       ),
-    [category, query],
+    [books, category, query],
   );
-  const held = library.circulation.filter((r) => r.state === 'RESERVED' && isActive(r));
-  const borrowed = library.circulation.filter((r) => r.state === 'BORROWED');
   const selectedRecord =
-    dialog && 'id' in dialog ? library.circulation.find((r) => r.id === dialog.id) : undefined;
+    dialog && 'id' in dialog
+      ? [...personal, ...held, ...borrowed, ...found].find((r) => r.id === dialog.id)
+      : undefined;
   const selectedBook = books.find((b) => b.id === selectedRecord?.bookId);
 
   function navigate(next: Page) {
@@ -65,25 +118,56 @@ export function useLibrary() {
     setDialog(null);
     setDialogError('');
   }
-  function apply(result: Result, message: string) {
-    if (!result.ok) {
-      setDialogError(result.error);
+  /** Executa uma ação no servidor, atualiza as listas e informa o resultado no diálogo aberto. */
+  async function apply(run: () => Promise<unknown>, message: string) {
+    setBusy(true);
+    try {
+      await run();
+      await refresh();
+      setFeedback({ message });
+      return true;
+    } catch (error) {
+      setDialogError(messageOf(error));
       return false;
+    } finally {
+      setBusy(false);
     }
-    setLibrary(result.state);
-    setFeedback({ message });
-    return true;
   }
-  function makeReservation(book: Book) {
-    const result = reserve(library, book.id);
-    if (apply(result, 'Reserva criada nesta demonstração. Confira seu comprovante.')) {
+  async function makeReservation(book: Book) {
+    setBusy(true);
+    try {
+      const record = await api.reserve(book.id);
+      await refresh();
+      setFeedback({ message: 'Reserva criada. Confira seu comprovante.' });
       setPage('shelf');
-      if (result.ok && result.record) open({ kind: 'receipt', id: result.record.id });
+      open({ kind: 'receipt', id: record.id });
+    } catch (error) {
+      setDialogError(messageOf(error));
+    } finally {
+      setBusy(false);
     }
   }
-  function toggleView() {
-    setStaff(!staff);
-    navigate(staff ? 'catalog' : 'service');
+  async function findCode() {
+    setBusy(true);
+    try {
+      const record = await api.lookup(code);
+      setFound((current) => [record, ...current.filter((r) => r.id !== record.id)]);
+      setCodeError('');
+      open({ kind: record.state === 'RESERVED' ? 'checkout' : 'return', id: record.id });
+    } catch (error) {
+      setCodeError(messageOf(error));
+      codeRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  }
+  function enter(role: Person['role']) {
+    setPage(role === 'STAFF' ? 'service' : 'catalog');
+    setFeedback(null);
+    setQuery('');
+    setCategory('Todos');
+    setCode('');
+    setCodeError('');
     close();
   }
   const navItems = staff
@@ -99,9 +183,11 @@ export function useLibrary() {
       ];
 
   return {
-    library,
+    books,
+    policy,
     page,
     staff,
+    user,
     query,
     category,
     dialog,
@@ -111,6 +197,9 @@ export function useLibrary() {
     codeError,
     damaged,
     serviceTab,
+    loading,
+    loadError,
+    busy,
     headingRef,
     searchRef,
     codeRef,
@@ -126,8 +215,10 @@ export function useLibrary() {
     open,
     close,
     apply,
+    refresh,
     makeReservation,
-    toggleView,
+    findCode,
+    enter,
     navItems,
     setQuery,
     setCategory,

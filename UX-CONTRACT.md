@@ -4,7 +4,7 @@ Identidade: [DESIGN.md](DESIGN.md). Regras: [PRODUTO.md](docs/PRODUTO.md).
 
 ## Escopo da primeira prévia
 
-Navegação e ações em memória com alunos fictícios. Banner persistente informa que alterações reiniciam ao recarregar. Troca de visão é ferramenta de demonstração, não autenticação. Não enviar dados a serviço externo. Nenhum estado simulado deve ser apresentado como operação persistida.
+Navegação e ações usam a API, com alunos e acervo fictícios. Banner persistente informa que são dados de demonstração. O papel (aluno ou equipe) vem da conta que entrou; não existe atalho para trocar de papel. Não enviar dados a serviço externo. Nenhum estado simulado deve ser apresentado como operação persistida.
 
 ## Canonical UI Map
 
@@ -29,7 +29,12 @@ Navegação e ações em memória com alunos fictícios. Banner persistente info
 - Datas em pt-BR, timezone America/Recife. Datas de calendário não devem mudar por conversão UTC.
 - Botão acionável sem `div` clicável. Teclado, foco, Escape, rótulos e tamanho de toque fazem parte da definição de pronto.
 - Categorias são botões com `aria-pressed`; não há select customizado.
-- Primeiro acesso e recuperação de senha serão implementados junto da API; nenhuma tela da prévia coleta credenciais reais.
+- Entrada: sem sessão só aparecem as telas de acesso (login, primeiro acesso, cadastro e recuperação). Aluno vê catálogo e estante; equipe vê atendimento e acervo. As telas protegidas não são renderizadas para o outro papel, e a API recusa as rotas do outro papel.
+- Primeiro acesso: matrícula e data de nascimento (comparadas como texto de calendário, sem fuso) levam ao cadastro de e-mail e senha de 8 a 72 caracteres. Erros de identidade e de login usam mensagem genérica; após 5 falhas o acesso é bloqueado por 15 minutos.
+- Recuperação: repete matrícula e nascimento e define nova senha, encerrando as sessões antigas. A versão real deve enviar um link temporário por e-mail.
+- Enquanto uma ação está em andamento, o botão fica desabilitado; erros do servidor aparecem no diálogo ou no campo, sem navegar para sucesso.
+- A equipe não faz primeiro acesso: as contas são criadas pela escola.
+- Nenhuma tela exibe credenciais ou dados de teste; eles ficam no README e no perfil `demo` da API. O token de sessão fica em `sessionStorage`; falha de rede ou sessão expirada mostram mensagem clara e voltam ao login quando necessário.
 
 ## Verificação
 

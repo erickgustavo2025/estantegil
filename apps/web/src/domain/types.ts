@@ -8,21 +8,21 @@ export type Book = {
   year: number;
   pages: number;
   cover: string;
-  recommendation?: string;
+  recommendation?: string | null;
+  available: boolean;
 };
-export type Copy = { id: string; bookId: string; condition: 'GOOD' | 'DAMAGED' };
+export type Role = 'STUDENT' | 'STAFF';
+export type Person = { id: string; name: string; detail: string; initials: string; role: Role };
+/** Registro de reserva ou empréstimo. Aluno não recebe studentName nem copyId. */
 export type Circulation = {
   id: string;
   code: string;
-  studentId: string;
-  studentName: string;
-  copyId: string;
+  studentName?: string;
   bookId: string;
-  state: 'RESERVED' | 'BORROWED' | 'RETURNED' | 'CANCELED';
+  copyId?: string;
+  state: 'RESERVED' | 'BORROWED' | 'RETURNED' | 'CANCELED' | 'EXPIRED';
   createdAt: string;
   expiresAt: string;
-  dueAt?: string;
+  dueAt?: string | null;
 };
-export type LibraryState = { copies: Copy[]; circulation: Circulation[] };
-export type Result =
-  { ok: true; state: LibraryState; record?: Circulation } | { ok: false; error: string };
+export type Policy = { maxActive: number; loanDays: number; holdHours: number };

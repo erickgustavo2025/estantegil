@@ -10,6 +10,7 @@ import '@fontsource/manrope/latin-700.css';
 import '@fontsource/manrope/latin-800.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/auth.css';
 import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

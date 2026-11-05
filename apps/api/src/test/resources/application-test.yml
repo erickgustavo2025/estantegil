@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5433/estantegil_test}
+    username: ${TEST_DB_USER:postgres}
+    password: ${TEST_DB_PASSWORD:postgres}
+
+estantegil:
+  auth:
+    bcrypt-strength: 4
+  demo:
+    enabled: true
+    staff-password: biblioteca-demo-26
+    reset-token: teste-de-reinicio

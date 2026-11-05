@@ -1,0 +1,104 @@
+import type { Book, Circulation, Person, Policy } from '../domain/types';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+const storageKey = 'estantegil.session';
+let token: string | null = readToken();
+
+function readToken() {
+  try {
+    return sessionStorage.getItem(storageKey);
+  } catch {
+    return null;
+  }
+}
+export function setToken(next: string | null) {
+  token = next;
+  try {
+    if (next) sessionStorage.setItem(storageKey, next);
+    else sessionStorage.removeItem(storageKey);
+  } catch {
+    // Sem armazenamento (janela privada): a sessão vale só até recarregar.
+  }
+}
+export const hasToken = () => token !== null;
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(
+      'Não foi possível falar com o servidor. Verifique a conexão e tente de novo.',
+      0,
+    );
+  }
+  if (response.status === 204) return undefined as T;
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401 && token && !path.startsWith('/auth/')) setToken(null);
+    throw new ApiError(
+      data?.error ?? 'Algo deu errado. Tente novamente em instantes.',
+      response.status,
+    );
+  }
+  return data as T;
+}
+
+type Session = { token: string; user: Person };
+
+export const api = {
+  async login(email: string, password: string) {
+    const session = await request<Session>('POST', '/auth/login', { email, password });
+    setToken(session.token);
+    return session.user;
+  },
+  firstAccess: (registration: string, birthDate: string) =>
+    request<{ firstName: string }>('POST', '/auth/first-access', { registration, birthDate }),
+  async register(registration: string, birthDate: string, email: string, password: string) {
+    const session = await request<Session>('POST', '/auth/register', {
+      registration,
+      birthDate,
+      email,
+      password,
+    });
+    setToken(session.token);
+    return session.user;
+  },
+  resetPassword: (registration: string, birthDate: string, password: string) =>
+    request<void>('POST', '/auth/reset-password', { registration, birthDate, password }),
+  async logout() {
+    try {
+      await request<void>('POST', '/auth/logout');
+    } finally {
+      setToken(null);
+    }
+  },
+  me: () => request<Person>('GET', '/me'),
+  policy: () => request<Policy>('GET', '/policy'),
+  books: () => request<Book[]>('GET', '/books'),
+  mine: () => request<Circulation[]>('GET', '/loans/mine'),
+  reserve: (bookId: string) => request<Circulation>('POST', '/reservations', { bookId }),
+  cancel: (id: string) => request<void>('DELETE', `/reservations/${id}`),
+  holds: () => request<Circulation[]>('GET', '/service/holds'),
+  loans: () => request<Circulation[]>('GET', '/service/loans'),
+  lookup: (code: string) =>
+    request<Circulation>('GET', `/service/lookup?code=${encodeURIComponent(code)}`),
+  checkout: (id: string) => request<Circulation>('POST', `/service/circulation/${id}/checkout`),
+  returnBook: (id: string, damaged: boolean) =>
+    request<Circulation>('POST', `/service/circulation/${id}/return`, { damaged }),
+};

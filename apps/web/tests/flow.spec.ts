@@ -1,9 +1,37 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+test.beforeEach(async ({ request }) => {
+  const response = await request.post('/api/demo/reset', {
+    headers: { 'X-Demo-Reset-Token': 'e2e-local' },
+  });
+  expect(response.status()).toBe(204);
+});
+
+const staff = { email: 'equipe@estantegil.test', password: 'biblioteca-demo-26' };
+const student = { registration: '20260001', birth: '2009-03-14' };
+
+async function signIn(page: Page, email: string, password: string) {
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+}
+async function firstAccess(page: Page) {
+  await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await page.getByLabel('Matrícula').fill(student.registration);
+  await page.getByLabel('Data de nascimento').fill(student.birth);
+  await page.getByRole('button', { name: 'Confirmar dados' }).click();
+  await page.getByLabel('E-mail').fill('marina@exemplo.com');
+  await page.getByLabel('Senha', { exact: true }).fill('senha-segura-1');
+  await page.getByLabel('Repita a senha').fill('senha-segura-1');
+  await page.getByRole('button', { name: 'Criar acesso' }).click();
+}
 
 test('aluno reserva e equipe confirma pelo código manual e recebe devolução', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
+  await firstAccess(page);
+  await expect(page.getByRole('heading', { name: /Sua próxima história/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('catalog.png'), fullPage: true });
   await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
   await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
@@ -12,7 +40,8 @@ test('aluno reserva e equipe confirma pelo código manual e recebe devolução',
   await expect(page.locator('.qr-area svg')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('reservation.png') });
   await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
-  await page.getByRole('button', { name: 'Ver como equipe' }).click();
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
   await page.screenshot({ path: testInfo.outputPath('service.png'), fullPage: true });
   await page.getByLabel('Código da reserva ou empréstimo').fill(code);
   await page.getByRole('button', { name: 'Buscar código' }).click();
@@ -23,7 +52,8 @@ test('aluno reserva e equipe confirma pelo código manual e recebe devolução',
   await page.getByRole('button', { name: /Marina Oliveira Dom Casmurro/ }).click();
   await page.getByRole('button', { name: 'Registrar devolução' }).click();
   await expect(page.getByRole('status')).toContainText('Devolução registrada');
-  await page.getByRole('button', { name: 'Ver como aluno' }).click();
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, 'marina@exemplo.com', 'senha-segura-1');
   await expect(page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true })).toContainText(
     'Disponível',
   );
@@ -31,6 +61,7 @@ test('aluno reserva e equipe confirma pelo código manual e recebe devolução',
 
 test('busca sem resultados pode ser limpa e diálogo responde a Escape', async ({ page }) => {
   await page.goto('/');
+  await firstAccess(page);
   await page.getByRole('searchbox').fill('livro-que-nao-existe');
   await expect(page.getByText('Essa leitura ainda não apareceu')).toBeVisible();
   await page.getByRole('button', { name: 'Limpar busca', exact: true }).click();
@@ -44,7 +75,7 @@ test('busca sem resultados pode ser limpa e diálogo responde a Escape', async (
 
 test('código inválido preserva valor e informa recuperação', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Ver como equipe' }).click();
+  await signIn(page, staff.email, staff.password);
   const input = page.getByLabel('Código da reserva ou empréstimo');
   await input.fill('INVALIDO');
   await page.getByRole('button', { name: 'Buscar código' }).click();
@@ -59,8 +90,56 @@ test('código inválido preserva valor e informa recuperação', async ({ page }
 
 test('catálogo não cria rolagem horizontal', async ({ page }) => {
   await page.goto('/');
+  await firstAccess(page);
   await expect(page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test('sem login só aparece a entrada, e não há atalho para virar equipe', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ver como/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
+
+test('senha errada mostra erro genérico e aluno nunca vê o atendimento', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, 'senha-errada');
+  await expect(page.getByRole('alert')).toContainText('E-mail ou senha incorretos');
+  await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await page.getByLabel('Matrícula').fill(student.registration);
+  await page.getByLabel('Data de nascimento').fill('2009-03-15');
+  await page.getByRole('button', { name: 'Confirmar dados' }).click();
+  await expect(page.getByRole('alert')).toContainText('Não conseguimos confirmar');
+  await page.getByLabel('Data de nascimento').fill(student.birth);
+  await page.getByRole('button', { name: 'Confirmar dados' }).click();
+  await page.getByLabel('E-mail').fill('marina@exemplo.com');
+  await page.getByLabel('Senha', { exact: true }).fill('senha-segura-1');
+  await page.getByLabel('Repita a senha').fill('outra-senha-2');
+  await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await expect(page.getByRole('alert')).toContainText('As senhas não são iguais');
+  await page.getByLabel('Repita a senha').fill('senha-segura-1');
+  await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await expect(page.getByRole('button', { name: 'Atendimento' })).toHaveCount(0);
+  await expect(page.getByLabel('Código da reserva ou empréstimo')).toHaveCount(0);
+});
+
+test('recuperação de senha troca a senha e permite entrar', async ({ page }) => {
+  await page.goto('/');
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
+  await page.getByLabel('Matrícula').fill(student.registration);
+  await page.getByLabel('Data de nascimento').fill(student.birth);
+  await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-22');
+  await page.getByLabel('Repita a senha').fill('nova-senha-22');
+  await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  await expect(page.getByRole('status')).toContainText('Senha atualizada');
+  await signIn(page, 'marina@exemplo.com', 'nova-senha-22');
+  await expect(page.getByRole('heading', { name: /Sua próxima história/ })).toBeVisible();
 });

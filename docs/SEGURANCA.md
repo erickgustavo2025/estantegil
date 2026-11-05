@@ -1,12 +1,32 @@
 # Segurança e limites do protótipo
 
+## Estado atual
+
+Já implementado na API:
+
+- Senhas com BCrypt (custo 12), tamanho entre 8 e 72 caracteres, nunca registradas em log.
+- Sessão por token aleatório de 256 bits; só o hash SHA-256 fica no banco; expira em 7 dias, é revogada no logout e em toda troca de senha.
+- Autorização por papel no servidor; rotas da equipe respondem 403 a alunos; consultas do aluno são filtradas pela conta autenticada.
+- Limite de tentativas por matrícula e por e-mail (5 falhas, bloqueio de 15 minutos), gravado em transação própria. Mensagens genéricas para dado errado ou e-mail inexistente, com hash descartável para igualar o tempo de resposta.
+- Códigos de reserva aleatórios (8 caracteres, 32 símbolos), de uso restrito ao estado da reserva.
+- Disponibilidade e limites dentro de transações, com índices únicos parciais como última barreira.
+- CORS fechado por padrão; erros sem detalhes internos; `GET /actuator/health` é o único endpoint de gestão exposto.
+
+Limitações conhecidas, a tratar antes de uso real:
+
+- O limite de tentativas é por matrícula e por e-mail, não por IP: não impede quem testa muitas matrículas diferentes.
+- A recuperação de senha usa matrícula e nascimento, o mesmo conhecimento do primeiro acesso. A versão real deve enviar um link temporário de uso único por e-mail.
+- O front guarda o token em `sessionStorage` (some ao fechar a aba). Isso o deixa legível por scripts da própria página; o app Android deve usar armazenamento seguro do sistema.
+- Sem HTTPS, sem hospedagem pública e sem backup do banco: nada disso foi configurado.
+- As contas e o acervo do perfil `demo` são fictícios, com a senha da equipe versionada em `application-demo.yml`. Esse perfil não pode rodar em produção.
+
 ## Primeiro acesso
 
 Por decisão explícita do solicitante, matrícula e nascimento habilitam o cadastro de e-mail e senha. Esses dados podem ser conhecidos por terceiros; o fluxo não comprova identidade forte e pode permitir apropriação de um cadastro ainda não ativado. Limite de tentativas e erros genéricos reduzem abuso, mas não eliminam essa limitação.
 
 Usar somente alunos fictícios até uma avaliação institucional do cadastro e da proteção de dados. Não publicar lista real de alunos, nascimentos ou exportações no repositório.
 
-## Requisitos de implementação
+## Requisitos de implementação (referência)
 
 - Senhas com hash adaptativo; nunca armazenar senha em texto.
 - Token de sessão aleatório e revogável; sem segredo embutido no APK.

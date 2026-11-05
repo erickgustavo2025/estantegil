@@ -1,14 +1,15 @@
 import { ArrowRight, BookOpen, BookMarked, Clock3, Search, X } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
-import { availableCopies } from '../../domain/demo';
-import { books } from '../../domain/catalog';
 import { dateLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 const categories = ['Todos', 'Literatura brasileira', 'Ficção', 'Poesia', 'Tecnologia'];
 export function CatalogPage() {
   const {
-    library,
+    books,
+    loading,
+    loadError,
+    refresh,
     staff,
     currentLoan,
     loanBook,
@@ -161,10 +162,20 @@ export function CatalogPage() {
             Acervo da escola
           </span>
         </div>
-        {filteredBooks.length ? (
+        {loading && !books.length ? (
+          <p className="catalog-status" role="status">
+            Carregando o acervo…
+          </p>
+        ) : loadError && !books.length ? (
+          <EmptyState title="Não foi possível carregar o acervo" description={loadError}>
+            <button className="button secondary" onClick={() => void refresh()}>
+              Tentar de novo
+            </button>
+          </EmptyState>
+        ) : filteredBooks.length ? (
           <div className="book-grid">
             {filteredBooks.map((book) => {
-              const available = availableCopies(library, book.id).length > 0;
+              const available = book.available;
               return (
                 <button
                   className="book-item"
