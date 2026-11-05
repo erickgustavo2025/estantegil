@@ -28,10 +28,12 @@ abstract class ApiTestSupport {
     @Autowired DemoDataSeeder seeder;
     @Autowired MutableClock clock;
     @Autowired JdbcTemplate jdbc;
+    @Autowired CapturingMailer mailer;
 
     @BeforeEach
     void resetDatabase() {
         clock.reset();
+        mailer.sent.clear();
         seeder.reset();
     }
 

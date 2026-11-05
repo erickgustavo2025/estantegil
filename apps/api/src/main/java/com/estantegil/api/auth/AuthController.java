@@ -1,6 +1,8 @@
 package com.estantegil.api.auth;
 
 import com.estantegil.api.auth.AuthDtos.FirstAccessDto;
+import com.estantegil.api.auth.AuthDtos.ForgotRequest;
+import com.estantegil.api.auth.AuthDtos.TokenResetRequest;
 import com.estantegil.api.auth.AuthDtos.IdentityRequest;
 import com.estantegil.api.auth.AuthDtos.LoginRequest;
 import com.estantegil.api.auth.AuthDtos.RegisterRequest;
@@ -47,6 +49,20 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resetPassword(@Valid @RequestBody ResetRequest request) {
         service.resetPassword(request.registration(), request.birthDate(), request.password());
+    }
+
+    @PostMapping("/auth/forgot-password")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    java.util.Map<String, String> forgotPassword(@Valid @RequestBody ForgotRequest request) {
+        service.requestReset(request.email());
+        return java.util.Map.of(
+                "message", "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha.");
+    }
+
+    @PostMapping("/auth/reset-with-token")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resetWithToken(@Valid @RequestBody TokenResetRequest request) {
+        service.resetWithToken(request.token(), request.password());
     }
 
     @PostMapping("/auth/logout")

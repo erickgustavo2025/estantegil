@@ -14,6 +14,12 @@ public class TestClockConfig {
     }
 
     @Bean
+    @Primary
+    CapturingMailer capturingMailer() {
+        return new CapturingMailer();
+    }
+
+    @Bean
     Clock clockAlias(MutableClock clock) {
         return clock;
     }

@@ -15,6 +15,10 @@ public final class AuthDtos {
             @NotBlank String email,
             @NotBlank String password) {}
 
+    public record ForgotRequest(@NotBlank String email) {}
+
+    public record TokenResetRequest(@NotBlank String token, @NotBlank String password) {}
+
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
 
     public record ResetRequest(

@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthService.class);
     static final int MIN_PASSWORD = 8;
     static final int MAX_PASSWORD_BYTES = 72; // limite do BCrypt
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
@@ -37,6 +38,8 @@ public class AuthService {
     private final AccountRepository accounts;
     private final SessionRepository sessions;
     private final ThrottleService throttle;
+    private final PasswordResetTokenRepository resetTokens;
+    private final PasswordResetMailer mailer;
     private final PasswordEncoder encoder;
     private final AppProperties properties;
     private final Clock clock;
@@ -49,6 +52,8 @@ public class AuthService {
             AccountRepository accounts,
             SessionRepository sessions,
             ThrottleService throttle,
+            PasswordResetTokenRepository resetTokens,
+            PasswordResetMailer mailer,
             PasswordEncoder encoder,
             AppProperties properties,
             Clock clock) {
@@ -56,6 +61,8 @@ public class AuthService {
         this.accounts = accounts;
         this.sessions = sessions;
         this.throttle = throttle;
+        this.resetTokens = resetTokens;
+        this.mailer = mailer;
         this.encoder = encoder;
         this.properties = properties;
         this.clock = clock;
@@ -130,6 +137,48 @@ public class AuthService {
         throttle.clear(identityKey(registration));
     }
 
+    /**
+     * Pede um link de recuperação. A resposta é sempre a mesma, exista ou não a conta; os pedidos
+     * por e-mail são limitados como as tentativas de login.
+     */
+    @Transactional
+    public void requestReset(String email) {
+        String normalized = normalizeEmail(email);
+        String key = "reset:" + normalized;
+        if (throttle.isLocked(key)) return;
+        throttle.recordFailure(key);
+        Optional<AccountEntity> account = accounts.findByEmailIgnoreCase(normalized);
+        if (account.isEmpty()) return;
+        Instant now = clock.instant();
+        resetTokens.expireAll(account.get().getId(), now);
+        String token = randomToken();
+        int minutes = properties.mail().resetMinutes();
+        resetTokens.save(new PasswordResetToken(
+                hash(token), account.get().getId(), now, now.plus(Duration.ofMinutes(minutes))));
+        PersonEntity person = people.findById(account.get().getPersonId()).orElseThrow();
+        String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
+        try {
+            mailer.send(account.get().getEmail(), person.getFullName().split(" ")[0], link, minutes);
+        } catch (RuntimeException e) {
+            log.error("Falha ao enviar o e-mail de recuperação: {}", e.getClass().getSimpleName());
+        }
+    }
+
+    /** Troca a senha com um link válido: uso único, dentro do prazo, e encerra as sessões. */
+    @Transactional
+    public void resetWithToken(String rawToken, String password) {
+        Instant now = clock.instant();
+        PasswordResetToken token = resetTokens.lockByHash(hash(rawToken))
+                .filter(t -> t.usableAt(now))
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.BAD_REQUEST, "Este link é inválido ou expirou. Peça um novo."));
+        validatePassword(password);
+        AccountEntity account = accounts.findById(token.getAccountId()).orElseThrow();
+        account.setPasswordHash(encoder.encode(password));
+        token.use(now);
+        sessions.revokeAll(account.getId(), now);
+    }
+
     @Transactional
     public void logout(String rawToken) {
         sessions.revoke(hash(rawToken), clock.instant());
@@ -152,10 +201,14 @@ public class AuthService {
         return person.get();
     }
 
-    private String openSession(UUID accountId) {
+    private String randomToken() {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private String openSession(UUID accountId) {
+        String token = randomToken();
         Instant now = clock.instant();
         sessions.save(new SessionEntity(
                 hash(token), accountId, now, now.plus(Duration.ofHours(properties.auth().sessionHours()))));

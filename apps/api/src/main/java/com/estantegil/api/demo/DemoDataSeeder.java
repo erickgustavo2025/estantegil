@@ -88,7 +88,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         for (int attempt = 1; ; attempt++) {
             try {
                 jdbc.execute(
-                        "TRUNCATE notices, circulation, sessions, login_throttle, accounts, persons, copies, books RESTART IDENTITY CASCADE");
+                        "TRUNCATE password_reset_tokens, notices, circulation, sessions, login_throttle, accounts, persons, copies, books RESTART IDENTITY CASCADE");
                 break;
             } catch (PessimisticLockingFailureException e) {
                 if (attempt == 5) throw e;

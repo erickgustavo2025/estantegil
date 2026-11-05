@@ -35,6 +35,8 @@ management:
 estantegil:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  mail:
+    public-url: ${APP_PUBLIC_URL:http://localhost:8080}
   bootstrap:
     staff-email: ${BOOTSTRAP_STAFF_EMAIL:}
     staff-password: ${BOOTSTRAP_STAFF_PASSWORD:}

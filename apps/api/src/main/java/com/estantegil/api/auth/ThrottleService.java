@@ -23,6 +23,16 @@ public class ThrottleService {
         this.clock = clock;
     }
 
+    /** Consulta sem lançar exceção, para quem não pode marcar a transação para rollback. */
+    @Transactional(readOnly = true)
+    public boolean isLocked(String key) {
+        Instant now = clock.instant();
+        return repository.findById(key)
+                .map(ThrottleEntity::getLockedUntil)
+                .filter(until -> until.isAfter(now))
+                .isPresent();
+    }
+
     @Transactional(readOnly = true)
     public void ensureNotLocked(String key) {
         Instant now = clock.instant();
