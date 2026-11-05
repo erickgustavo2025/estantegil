@@ -1,0 +1,6 @@
+# Perfil de demonstração: dados fictícios e credenciais de teste. Nunca usar em produção.
+estantegil:
+  demo:
+    enabled: true
+    staff-password: biblioteca-demo-26
+    reset-token: ${DEMO_RESET_TOKEN:}
