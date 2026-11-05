@@ -2479,3 +2479,102 @@ html.modal-open {
 .notice-composer .button {
   justify-self: start;
 }
+
+/* Acervo pela bibliotecária */
+.generated-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14% 12%;
+  color: #fff;
+  background:
+    linear-gradient(90deg, #00000026 0 6%, transparent 6%),
+    linear-gradient(160deg, var(--primary) 0%, var(--primary-deep) 100%);
+  font-family: var(--font-display);
+  overflow: hidden;
+}
+.generated-cover span {
+  font-weight: 800;
+  font-size: 0.95em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.generated-cover small {
+  font-size: 0.65em;
+  color: var(--accent);
+}
+.copies-panel {
+  margin: 20px 34px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.copies-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.copies-heading h3 {
+  font-size: 15px;
+}
+.copies-panel .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.copies-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.copies-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.copies-list code {
+  font-size: 12px;
+  min-width: 11ch;
+}
+.copies-list .text-button {
+  margin-left: auto;
+}
+.new-book-form {
+  display: grid;
+  gap: 14px;
+}
+.new-book-form input,
+.new-book-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--surface);
+}
+.new-book-form .filters {
+  margin-top: 0;
+}
+.field-label-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+.new-book-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 700px) {
+  .copies-panel {
+    margin-inline: 20px;
+  }
+  .new-book-numbers {
+    grid-template-columns: 1fr 1fr;
+  }
+}

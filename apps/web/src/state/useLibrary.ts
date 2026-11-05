@@ -18,6 +18,7 @@ type Dialog =
   | { kind: 'receipt'; id: string }
   | { kind: 'cancel' | 'checkout' | 'return'; id: string }
   | { kind: 'scanner' }
+  | { kind: 'new-book' }
   | null;
 
 const fallbackPolicy: Policy = { maxActive: 2, loanDays: 7, holdHours: 24 };
@@ -162,6 +163,9 @@ export function useLibrary(user: Person | null) {
       setBusy(false);
     }
   }
+  function notify(message: string) {
+    setFeedback({ message });
+  }
   function enter(role: Person['role']) {
     setPage(role === 'STUDENT' ? 'catalog' : 'service');
     setFeedback(null);
@@ -220,6 +224,7 @@ export function useLibrary(user: Person | null) {
     refresh,
     makeReservation,
     findCode,
+    notify,
     enter,
     navItems,
     setQuery,

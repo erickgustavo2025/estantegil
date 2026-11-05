@@ -170,3 +170,41 @@ test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Publicar aviso' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Remover o aviso/ })).toHaveCount(0);
 });
+
+test('a bibliotecária cadastra um livro e tira um exemplar de circulação', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await page.getByRole('button', { name: 'Cadastrar livro' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Título').fill('A Hora da Estrela');
+  await form.getByLabel('Autoria').fill('Clarice Lispector');
+  await form.getByLabel('Descrição').fill('Macabéa chega ao Rio de Janeiro.');
+  await form.getByLabel('Ano').fill('1977');
+  await form.getByLabel('Páginas').fill('88');
+  await form.getByLabel('Exemplares').fill('1');
+  await form.getByRole('button', { name: 'Cadastrar livro' }).click();
+  await expect(page.getByRole('status').first()).toContainText('entrou no acervo');
+  await page.getByRole('button', { name: 'Ver A Hora da Estrela', exact: true }).click();
+  const detail = page.getByRole('dialog');
+  await expect(
+    detail.getByRole('img', { name: 'Capa de A Hora da Estrela' }).first(),
+  ).toBeVisible();
+  await detail.getByRole('button', { name: 'Marcar como danificado' }).click();
+  await expect(detail.getByRole('button', { name: 'Voltar a circular' })).toBeVisible();
+  await expect(detail).toContainText('Danificado');
+  await detail.getByRole('button', { name: 'Fechar' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Ver A Hora da Estrela', exact: true }),
+  ).toContainText('Indisponível');
+});
+
+test('a monitoria atende, mas não vê a gestão do acervo', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await expect(page.getByLabel('Código da reserva ou empréstimo')).toBeVisible();
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await expect(page.getByRole('button', { name: 'Cadastrar livro' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Exemplares' })).toHaveCount(0);
+});

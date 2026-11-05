@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, BookMarked, Clock3, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, BookMarked, BookPlus, Clock3, Search, X } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
 import { dateLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
@@ -11,6 +11,7 @@ export function CatalogPage() {
     loadError,
     refresh,
     staff,
+    librarian,
     currentLoan,
     loanBook,
     headingRef,
@@ -157,10 +158,17 @@ export function CatalogPage() {
               {filteredBooks.length === 1 ? 'livro para descobrir' : 'livros para descobrir'}
             </p>
           </div>
-          <span className="collection-label">
-            <span />
-            Acervo da escola
-          </span>
+          {librarian ? (
+            <button className="button secondary" onClick={() => open({ kind: 'new-book' })}>
+              <BookPlus size={18} aria-hidden="true" />
+              Cadastrar livro
+            </button>
+          ) : (
+            <span className="collection-label">
+              <span />
+              Acervo da escola
+            </span>
+          )}
         </div>
         {loading && !books.length ? (
           <p className="catalog-status" role="status">

@@ -7,7 +7,7 @@ export type Book = {
   description: string;
   year: number;
   pages: number;
-  cover: string;
+  cover: string | null;
   recommendation?: string | null;
   available: boolean;
 };
@@ -33,5 +33,17 @@ export type Notice = {
   body: string;
   authorName: string;
   createdAt: string;
+};
+export type CopyStatus = 'AVAILABLE' | 'RESERVED' | 'BORROWED' | 'DAMAGED';
+export type Copy = { id: string; condition: 'GOOD' | 'DAMAGED'; status: CopyStatus };
+export type NewBook = {
+  title: string;
+  author: string;
+  category: Category;
+  description: string;
+  year: number;
+  pages: number;
+  copies: number;
+  recommendation?: string;
 };
 export type Policy = { maxActive: number; loanDays: number; holdHours: number };

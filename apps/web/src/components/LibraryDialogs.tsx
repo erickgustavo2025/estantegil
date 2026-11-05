@@ -6,6 +6,8 @@ import { dateLabel, timeLabel } from '../lib/format';
 import { BookCover } from './BookCover';
 import { Feedback, Modal, Status } from './ui';
 import { QrScanner } from './QrScanner';
+import { CopiesPanel } from '../features/catalog/CopiesPanel';
+import { NewBookDialog } from '../features/catalog/NewBookDialog';
 export function LibraryDialogs() {
   const {
     dialog,
@@ -13,6 +15,8 @@ export function LibraryDialogs() {
     open,
     policy,
     staff,
+    librarian,
+    refresh,
     busy,
     dialogError,
     makeReservation,
@@ -60,9 +64,12 @@ export function LibraryDialogs() {
               </p>
             </div>
           )}
-          <p className="subtle-note">
-            Capa original criada para esta prévia; não representa uma edição comercial.
-          </p>
+          {librarian && <CopiesPanel bookId={dialog.book.id} onChange={() => void refresh()} />}
+          {dialog.book.cover && (
+            <p className="subtle-note">
+              Capa original criada para esta prévia; não representa uma edição comercial.
+            </p>
+          )}
           {dialogError && <Feedback message={dialogError} error />}
           <div className="modal-actions">
             <button className="button secondary" onClick={close}>
@@ -241,6 +248,8 @@ export function LibraryDialogs() {
             </div>
           </Modal>
         )}
+
+      {dialog?.kind === 'new-book' && <NewBookDialog />}
 
       {dialog?.kind === 'scanner' && (
         <Modal title="Leitura de QR code" onClose={close} className="scanner-modal">
