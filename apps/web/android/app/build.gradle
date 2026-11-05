@@ -7,8 +7,9 @@ android {
         applicationId "com.estantegil.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // A CI informa a versão; builds locais ficam como "dev".
+        versionCode((System.getenv("APP_VERSION_CODE") ?: "1").toInteger())
+        versionName System.getenv("APP_VERSION") ?: "0.0.0-dev"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
