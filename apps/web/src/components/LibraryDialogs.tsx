@@ -1,19 +1,11 @@
-import {
-  ArrowRight,
-  BookMarked,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  Keyboard,
-  MapPin,
-  ScanLine,
-} from 'lucide-react';
+import { ArrowRight, BookMarked, CalendarDays, Check, CheckCircle2, MapPin } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useLibraryContext } from '../state/useLibrary';
 import { api } from '../lib/api';
 import { dateLabel, timeLabel } from '../lib/format';
 import { BookCover } from './BookCover';
 import { Feedback, Modal, Status } from './ui';
+import { QrScanner } from './QrScanner';
 export function LibraryDialogs() {
   const {
     dialog,
@@ -30,6 +22,8 @@ export function LibraryDialogs() {
     setDamaged,
     apply,
     codeRef,
+    setCode,
+    findCode,
   } = useLibraryContext();
   return (
     <>
@@ -249,25 +243,17 @@ export function LibraryDialogs() {
         )}
 
       {dialog?.kind === 'scanner' && (
-        <Modal title="Leitura de QR code" onClose={close}>
-          <div className="scanner-placeholder">
-            <ScanLine size={64} strokeWidth={1.2} aria-hidden="true" />
-            <h3>A câmera chega com o aplicativo Android.</h3>
-            <p>
-              Nesta prévia, experimente o atendimento digitando o código do comprovante ou
-              escolhendo uma reserva da lista.
-            </p>
-          </div>
-          <button
-            className="button primary wide"
-            onClick={() => {
+        <Modal title="Leitura de QR code" onClose={close} className="scanner-modal">
+          <QrScanner
+            onCode={(value) => {
+              setCode(value);
+              void findCode(value);
+            }}
+            onManual={() => {
               close();
               setTimeout(() => codeRef.current?.focus(), 0);
             }}
-          >
-            <Keyboard size={18} aria-hidden="true" />
-            Usar código manual
-          </button>
+          />
         </Modal>
       )}
     </>

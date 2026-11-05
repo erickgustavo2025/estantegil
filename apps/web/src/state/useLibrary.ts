@@ -147,10 +147,10 @@ export function useLibrary(user: Person | null) {
       setBusy(false);
     }
   }
-  async function findCode() {
+  async function findCode(value = code) {
     setBusy(true);
     try {
-      const record = await api.lookup(code);
+      const record = await api.lookup(value);
       setFound((current) => [record, ...current.filter((r) => r.id !== record.id)]);
       setCodeError('');
       open({ kind: record.state === 'RESERVED' ? 'checkout' : 'return', id: record.id });
