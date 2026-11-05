@@ -186,6 +186,73 @@ public class AuthService {
         sessions.revokeAll(account.getId(), now);
     }
 
+    public record Invite(String link, boolean emailed) {}
+
+    static final int INVITE_HOURS = 72;
+
+    /** Cria a conta de alguém da equipe, sem senha utilizável, e devolve o convite para criá-la. */
+    @Transactional
+    public Invite createStaff(String name, String email, Role role) {
+        String fullName = name == null ? "" : name.replaceAll("\\s+", " ").strip();
+        if (fullName.length() < 2 || fullName.length() > 120) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Informe o nome com até 120 caracteres.");
+        }
+        String normalized = normalizeEmail(email == null ? "" : email);
+        if (!EMAIL.matcher(normalized).matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Digite um e-mail válido, como nome@exemplo.com.");
+        }
+        if (role == null || !role.isStaff()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Escolha monitoria ou bibliotecária.");
+        }
+        if (accounts.existsByEmailIgnoreCase(normalized)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Este e-mail já está em uso. Use outro endereço.");
+        }
+        String[] parts = fullName.split(" ");
+        String initials = (parts[0].substring(0, 1)
+                        + (parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : ""))
+                .toUpperCase();
+        PersonEntity person = people.save(PersonEntity.staff(
+                UUID.randomUUID(), role, fullName, role == Role.LIBRARIAN ? "Bibliotecária" : "Monitoria", initials));
+        AccountEntity account = new AccountEntity(
+                UUID.randomUUID(), person.getId(), normalized, encoder.encode(randomToken()), clock.instant());
+        try {
+            accounts.saveAndFlush(account);
+        } catch (DataIntegrityViolationException e) {
+            throw new ApiException(HttpStatus.CONFLICT, "Este e-mail já está em uso. Use outro endereço.");
+        }
+        return issueInvite(account, person);
+    }
+
+    /** Gera um novo convite (o anterior deixa de valer). */
+    @Transactional
+    public Invite reinvite(UUID personId) {
+        PersonEntity person = people.findById(personId)
+                .filter(p -> p.getRole().isStaff())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Pessoa da equipe não encontrada."));
+        if (!person.isActive()) throw new ApiException(HttpStatus.CONFLICT, "Reative a conta antes de convidar.");
+        AccountEntity account = accounts.findByPersonId(personId).orElseThrow();
+        return issueInvite(account, person);
+    }
+
+    private Invite issueInvite(AccountEntity account, PersonEntity person) {
+        Instant now = clock.instant();
+        resetTokens.expireAll(account.getId(), now);
+        String token = randomToken();
+        resetTokens.save(new PasswordResetToken(
+                hash(token), account.getId(), now, now.plus(Duration.ofHours(INVITE_HOURS))));
+        String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
+        boolean emailed = false;
+        if (mailer.sendsEmail()) {
+            try {
+                mailer.sendInvite(account.getEmail(), person.getFullName().split(" ")[0], link, INVITE_HOURS);
+                emailed = true;
+            } catch (RuntimeException e) {
+                log.error("Falha ao enviar o convite: {}", e.getClass().getSimpleName());
+            }
+        }
+        return new Invite(link, emailed);
+    }
+
     /** Desativa ou reativa uma pessoa. Desativar encerra as sessões na hora. */
     @Transactional
     public PersonEntity setActive(UUID personId, boolean active, AuthenticatedUser actor) {

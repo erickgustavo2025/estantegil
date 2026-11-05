@@ -15,34 +15,74 @@ import org.springframework.mail.javamail.JavaMailSender;
 class MailConfig {
     private static final Logger log = LoggerFactory.getLogger(MailConfig.class);
 
-    /** Com SMTP configurado (SPRING_MAIL_HOST), envia o link por e-mail em texto simples. */
+    /** Com SMTP configurado (SPRING_MAIL_HOST), envia os links por e-mail em texto simples. */
     @Bean
     @ConditionalOnExpression("'${spring.mail.host:}' != ''")
     PasswordResetMailer smtpMailer(ObjectProvider<JavaMailSender> sender, AppProperties properties) {
-        return (email, firstName, link, minutes) -> {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(properties.mail().from());
-            message.setTo(email);
-            message.setSubject("EstanteGil: criar uma nova senha");
-            message.setText("""
-                    Olá, %s!
+        return new PasswordResetMailer() {
+            @Override
+            public void send(String email, String firstName, String link, int minutes) {
+                deliver(email, "EstanteGil: criar uma nova senha", """
+                        Olá, %s!
 
-                    Recebemos um pedido para criar uma nova senha no EstanteGil.
-                    Use o link abaixo em até %d minutos:
+                        Recebemos um pedido para criar uma nova senha no EstanteGil.
+                        Use o link abaixo em até %d minutos:
 
-                    %s
+                        %s
 
-                    Se não foi você, ignore este e-mail: sua senha continua a mesma.
-                    """.formatted(firstName, minutes, link));
-            sender.getObject().send(message);
+                        Se não foi você, ignore este e-mail: sua senha continua a mesma.
+                        """.formatted(firstName, minutes, link));
+            }
+
+            @Override
+            public void sendInvite(String email, String firstName, String link, int hours) {
+                deliver(email, "EstanteGil: seu acesso à equipe da biblioteca", """
+                        Olá, %s!
+
+                        A biblioteca criou seu acesso ao EstanteGil. Para escolher sua senha,
+                        use o link abaixo em até %d horas:
+
+                        %s
+
+                        Depois, entre com este e-mail e a senha escolhida.
+                        """.formatted(firstName, hours, link));
+            }
+
+            @Override
+            public boolean sendsEmail() {
+                return true;
+            }
+
+            private void deliver(String to, String subject, String text) {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom(properties.mail().from());
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(text);
+                sender.getObject().send(message);
+            }
         };
     }
 
-    /** Sem SMTP, nada é enviado e o link não aparece em lugar nenhum. */
+    /** Sem SMTP, nada é enviado e os links não aparecem em log. */
     @Bean
     @ConditionalOnMissingBean(PasswordResetMailer.class)
     PasswordResetMailer disabledMailer() {
-        return (email, firstName, link, minutes) ->
+        return new PasswordResetMailer() {
+            @Override
+            public void send(String email, String firstName, String link, int minutes) {
                 log.warn("Envio de e-mail não configurado: o link de recuperação não foi enviado.");
+            }
+
+            @Override
+            public void sendInvite(String email, String firstName, String link, int hours) {
+                log.info("Envio de e-mail não configurado: o convite deve ser entregue pela bibliotecária.");
+            }
+
+            @Override
+            public boolean sendsEmail() {
+                return false;
+            }
+        };
     }
 }

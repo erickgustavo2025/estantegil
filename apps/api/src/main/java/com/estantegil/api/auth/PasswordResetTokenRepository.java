@@ -15,6 +15,9 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
     @Query("select t from PasswordResetToken t where t.tokenHash = :hash")
     Optional<PasswordResetToken> lockByHash(@Param("hash") String hash);
 
+    @Query("select count(t) > 0 from PasswordResetToken t where t.accountId = :account and t.usedAt is null and t.expiresAt > :now")
+    boolean hasUsable(@Param("account") UUID accountId, @Param("now") Instant now);
+
     /** Um link novo invalida os anteriores ainda não usados. */
     @Modifying
     @Query("update PasswordResetToken t set t.usedAt = :now where t.accountId = :account and t.usedAt is null")

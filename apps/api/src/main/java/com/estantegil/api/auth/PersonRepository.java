@@ -18,6 +18,8 @@ public interface PersonRepository extends JpaRepository<PersonEntity, UUID> {
 
     long countByRole(Role role);
 
+    java.util.List<PersonEntity> findByRoleInOrderByFullName(java.util.Collection<Role> roles);
+
     java.util.List<PersonEntity> findAllByRegistrationIn(java.util.Collection<String> registrations);
 
     @Query("""
