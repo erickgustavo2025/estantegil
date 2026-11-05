@@ -70,6 +70,11 @@ abstract class ApiTestSupport {
                 "email", DemoDataSeeder.STAFF_EMAIL, "password", "biblioteca-demo-26"), null));
     }
 
+    String monitor() throws Exception {
+        return tokenOf(post("/api/auth/login", Map.of(
+                "email", DemoDataSeeder.MONITOR_EMAIL, "password", "biblioteca-demo-26"), null));
+    }
+
     JsonNode body(ResultActions result) throws Exception {
         return json.readTree(result.andReturn().getResponse().getContentAsString());
     }

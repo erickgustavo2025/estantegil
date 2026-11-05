@@ -11,7 +11,7 @@ export type Book = {
   recommendation?: string | null;
   available: boolean;
 };
-export type Role = 'STUDENT' | 'STAFF';
+export type Role = 'STUDENT' | 'MONITOR' | 'LIBRARIAN';
 export type Person = { id: string; name: string; detail: string; initials: string; role: Role };
 /** Registro de reserva ou empréstimo. Aluno não recebe studentName nem copyId. */
 export type Circulation = {

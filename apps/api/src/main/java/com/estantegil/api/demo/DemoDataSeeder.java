@@ -4,6 +4,7 @@ import com.estantegil.api.auth.AccountEntity;
 import com.estantegil.api.auth.AccountRepository;
 import com.estantegil.api.auth.PersonEntity;
 import com.estantegil.api.auth.PersonRepository;
+import com.estantegil.api.auth.Role;
 import com.estantegil.api.catalog.BookEntity;
 import com.estantegil.api.catalog.BookRepository;
 import com.estantegil.api.catalog.Condition;
@@ -30,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Dados fictícios da demonstração: acervo, dois alunos sem conta (para testar o primeiro acesso),
- * uma conta de equipe e duas circulações. Só roda com {@code estantegil.demo.enabled=true}.
+ * uma bibliotecária, uma conta de monitoria e duas circulações. Só roda com {@code estantegil.demo.enabled=true}.
  */
 @Component
 @ConditionalOnProperty(name = "estantegil.demo.enabled", havingValue = "true")
@@ -38,6 +39,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     public static final UUID MARINA = id("student-demo");
     public static final UUID LUIZA = id("other-student");
     public static final String STAFF_EMAIL = "equipe@estantegil.test";
+    public static final String MONITOR_EMAIL = "monitoria@estantegil.test";
 
     private final BookRepository books;
     private final CopyRepository copies;
@@ -139,9 +141,13 @@ public class DemoDataSeeder implements CommandLineRunner {
         people.save(PersonEntity.student(
                 LUIZA, "Luiza Santos", "1º ano · DS", "LS", "20260002", LocalDate.of(2009, 8, 2)));
         UUID staff = id("staff-demo");
-        people.save(PersonEntity.staff(staff, "Equipe da biblioteca", "Visão de atendimento", "EB"));
+        people.save(PersonEntity.staff(staff, Role.LIBRARIAN, "Equipe da biblioteca", "Bibliotecária", "EB"));
         accounts.save(new AccountEntity(
                 UUID.randomUUID(), staff, STAFF_EMAIL, encoder.encode(staffPassword), now));
+        UUID monitor = id("monitor-demo");
+        people.save(PersonEntity.staff(monitor, Role.MONITOR, "Monitoria da biblioteca", "Monitoria", "MB"));
+        accounts.save(new AccountEntity(
+                UUID.randomUUID(), monitor, MONITOR_EMAIL, encoder.encode(staffPassword), now));
 
         circulation.save(new CirculationEntity(
                 UUID.randomUUID(), "EG-LUIZA1", LUIZA, "mensagem-01", "mensagem",

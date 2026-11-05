@@ -25,7 +25,8 @@ const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.';
 
 export function useLibrary(user: Person | null) {
-  const staff = user?.role === 'STAFF';
+  const staff = !!user && user.role !== 'STUDENT';
+  const librarian = user?.role === 'LIBRARIAN';
   const [books, setBooks] = useState<Book[]>([]);
   const [policy, setPolicy] = useState<Policy>(fallbackPolicy);
   const [personal, setPersonal] = useState<Circulation[]>([]);
@@ -60,7 +61,7 @@ export function useLibrary(user: Person | null) {
       const [nextBooks, nextPolicy] = await Promise.all([api.books(), api.policy()]);
       setBooks(nextBooks);
       setPolicy(nextPolicy);
-      if (user.role === 'STAFF') {
+      if (user.role !== 'STUDENT') {
         const [holds, loans] = await Promise.all([api.holds(), api.loans()]);
         setHeld(holds);
         setBorrowed(loans);
@@ -162,7 +163,7 @@ export function useLibrary(user: Person | null) {
     }
   }
   function enter(role: Person['role']) {
-    setPage(role === 'STAFF' ? 'service' : 'catalog');
+    setPage(role === 'STUDENT' ? 'catalog' : 'service');
     setFeedback(null);
     setQuery('');
     setCategory('Todos');
@@ -187,6 +188,7 @@ export function useLibrary(user: Person | null) {
     policy,
     page,
     staff,
+    librarian,
     user,
     query,
     category,
