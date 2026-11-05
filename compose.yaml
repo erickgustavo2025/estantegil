@@ -1,16 +1,63 @@
+# Pilha completa: PostgreSQL, API Java e frontend com nginx.
+# Copie .env.example para .env e defina DB_PASSWORD antes de subir.
+name: estantegil
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
 services:
+  db:
+    image: postgres:17-alpine@sha256:5d9ee39acd134b44f52fc49ca3b88fc651f0560b0db93292fcd37ff150c71d3a
+    environment:
+      POSTGRES_DB: estantegil
+      POSTGRES_USER: estantegil
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U estantegil -d estantegil']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    # Sem portas publicadas: o banco só é acessível pela rede interna do compose.
+
+  api:
+    <<: *hardening
+    image: estantegil-api:dev
+    build:
+      context: apps/api
+    environment:
+      SPRING_PROFILES_ACTIVE: ${API_PROFILE:-demo}
+      DB_URL: jdbc:postgresql://db:5432/estantegil
+      DB_USER: estantegil
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      BOOTSTRAP_STAFF_EMAIL: ${BOOTSTRAP_STAFF_EMAIL:-}
+      BOOTSTRAP_STAFF_PASSWORD: ${BOOTSTRAP_STAFF_PASSWORD:-}
+      DEMO_RESET_TOKEN: ${DEMO_RESET_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
   web:
+    <<: *hardening
     image: estantegil-web:dev
     build:
       context: .
       dockerfile: apps/web/Dockerfile
     ports:
       - '127.0.0.1:8080:8080'
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
