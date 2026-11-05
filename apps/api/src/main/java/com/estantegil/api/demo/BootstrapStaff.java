@@ -16,7 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cria a primeira conta da equipe a partir da configuração, se ainda não houver nenhuma. */
+/** Cria a primeira conta de bibliotecária a partir da configuração, se ainda não houver nenhuma. */
 @Component
 @ConditionalOnExpression("'${estantegil.bootstrap.staff-email:}' != ''")
 public class BootstrapStaff implements CommandLineRunner {
@@ -44,12 +44,12 @@ public class BootstrapStaff implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (people.existsByRole(Role.STAFF)) return;
+        if (people.existsByRole(Role.LIBRARIAN)) return;
         if (config.staffPassword() == null || config.staffPassword().length() < 12) {
             throw new IllegalStateException("A senha inicial da equipe precisa ter pelo menos 12 caracteres.");
         }
         UUID person = UUID.randomUUID();
-        people.save(PersonEntity.staff(person, config.staffName(), "Visão de atendimento", "EB"));
+        people.save(PersonEntity.staff(person, Role.LIBRARIAN, config.staffName(), "Bibliotecária", "BI"));
         accounts.save(new AccountEntity(
                 UUID.randomUUID(), person, config.staffEmail().trim().toLowerCase(),
                 encoder.encode(config.staffPassword()), clock.instant()));

@@ -130,6 +130,16 @@ class AuthApiTest extends ApiTestSupport {
         post("/api/reservations", Map.of("bookId", "alice"), staff).andExpect(status().isForbidden());
         get("/api/loans/mine", staff).andExpect(status().isForbidden());
         get("/api/service/holds", staff).andExpect(status().isOk());
+        get("/api/me", staff).andExpect(jsonPath("$.role").value("LIBRARIAN"));
+    }
+
+    @Test
+    void monitorAttendsButDoesNotManageTheCatalog() throws Exception {
+        String monitor = monitor();
+        get("/api/me", monitor).andExpect(jsonPath("$.role").value("MONITOR"));
+        get("/api/service/holds", monitor).andExpect(status().isOk());
+        get("/api/admin/books/dom-casmurro/copies", monitor).andExpect(status().isForbidden());
+        get("/api/admin/books/dom-casmurro/copies", marina()).andExpect(status().isForbidden());
     }
 
     @Test
@@ -149,6 +159,6 @@ class AuthApiTest extends ApiTestSupport {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/demo/reset")
                         .header("X-Demo-Reset-Token", "teste-de-reinicio"))
                 .andExpect(status().isNoContent());
-        assertThat(jdbc.queryForObject("select count(*) from accounts", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from accounts", Integer.class)).isEqualTo(2);
     }
 }

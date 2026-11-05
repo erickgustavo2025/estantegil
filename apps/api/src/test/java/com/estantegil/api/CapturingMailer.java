@@ -1,0 +1,17 @@
+package com.estantegil.api;
+
+import com.estantegil.api.auth.PasswordResetMailer;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/** Guarda os e-mails "enviados" para os testes lerem o link. */
+public class CapturingMailer implements PasswordResetMailer {
+    public record Sent(String email, String firstName, String link) {}
+
+    final List<Sent> sent = new CopyOnWriteArrayList<>();
+
+    @Override
+    public void send(String email, String firstName, String link, int minutes) {
+        sent.add(new Sent(email, firstName, link));
+    }
+}

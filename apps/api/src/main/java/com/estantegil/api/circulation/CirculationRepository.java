@@ -43,6 +43,9 @@ public interface CirculationRepository extends JpaRepository<CirculationEntity, 
     @Query("select c.copyId from CirculationEntity c where c.copyId in :copies and " + ACTIVE)
     Set<String> activeCopyIds(@Param("copies") Collection<String> copyIds, @Param("now") Instant now);
 
+    @Query("select c from CirculationEntity c where c.copyId in :copies and " + ACTIVE)
+    List<CirculationEntity> findActiveByCopies(@Param("copies") Collection<String> copyIds, @Param("now") Instant now);
+
     boolean existsByCode(String code);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

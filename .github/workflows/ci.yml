@@ -34,6 +34,58 @@ jobs:
           cache: maven
           cache-dependency-path: apps/api/pom.xml
       - run: mvn -B verify
+  stack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar .env
+        run: printf 'DB_PASSWORD=%s\nAPI_PROFILE=demo\n' "$(openssl rand -hex 16)" > .env
+      - run: docker compose build
+      - run: docker compose up -d --wait --wait-timeout 240
+      - run: bash scripts/smoke-stack.sh
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v
+  android:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            apps/web/android/*.gradle*
+            apps/web/android/app/*.gradle*
+            apps/web/android/gradle/wrapper/gradle-wrapper.properties
+      - run: npm ci
+      # Sem ANDROID_API_URL, o APK de teste pede o endereço do servidor na tela de entrada.
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.ANDROID_API_URL }}
+      - run: npx cap sync android
+      - name: Gerar APK de debug
+        working-directory: apps/web/android
+        env:
+          APP_VERSION: 0.0.0-ci.${{ github.run_number }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: estantegil-debug-apk
+          path: apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
   frontend:
     runs-on: ubuntu-24.04
     defaults:

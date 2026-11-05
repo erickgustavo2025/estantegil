@@ -43,10 +43,11 @@ public class PersonEntity {
         return p;
     }
 
-    public static PersonEntity staff(UUID id, String fullName, String detail, String initials) {
+    public static PersonEntity staff(UUID id, Role role, String fullName, String detail, String initials) {
+        if (!role.isStaff()) throw new IllegalArgumentException("Use student() para alunos.");
         PersonEntity p = new PersonEntity();
         p.id = id;
-        p.role = Role.STAFF;
+        p.role = role;
         p.fullName = fullName;
         p.detail = detail;
         p.initials = initials;

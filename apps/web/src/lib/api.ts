@@ -1,4 +1,14 @@
-import type { Book, Circulation, Person, Policy } from '../domain/types';
+import type {
+  Book,
+  Circulation,
+  Copy,
+  NewBook,
+  Notice,
+  NoticeKind,
+  Person,
+  Policy,
+} from '../domain/types';
+import { apiBase, canChooseServer } from './server';
 
 export class ApiError extends Error {
   constructor(
@@ -31,9 +41,12 @@ export function setToken(next: string | null) {
 export const hasToken = () => token !== null;
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const base = apiBase();
+  if (!base && canChooseServer())
+    throw new ApiError('Informe o endereço do servidor da biblioteca para continuar.', 0);
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${base}/api${path}`, {
       method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -79,6 +92,10 @@ export const api = {
     setToken(session.token);
     return session.user;
   },
+  forgotPassword: (email: string) =>
+    request<{ message: string }>('POST', '/auth/forgot-password', { email }),
+  resetWithToken: (token: string, password: string) =>
+    request<void>('POST', '/auth/reset-with-token', { token, password }),
   resetPassword: (registration: string, birthDate: string, password: string) =>
     request<void>('POST', '/auth/reset-password', { registration, birthDate, password }),
   async logout() {
@@ -99,6 +116,16 @@ export const api = {
   lookup: (code: string) =>
     request<Circulation>('GET', `/service/lookup?code=${encodeURIComponent(code)}`),
   checkout: (id: string) => request<Circulation>('POST', `/service/circulation/${id}/checkout`),
+  copies: (bookId: string) => request<Copy[]>('GET', `/admin/books/${bookId}/copies`),
+  createBook: (book: NewBook) =>
+    request<{ id: string; copies: number }>('POST', '/admin/books', book),
+  addCopy: (bookId: string) => request<Copy>('POST', `/admin/books/${bookId}/copies`),
+  setCondition: (copyId: string, condition: Copy['condition']) =>
+    request<Copy>('POST', `/admin/copies/${copyId}/condition`, { condition }),
+  notices: () => request<Notice[]>('GET', '/notices'),
+  publishNotice: (kind: NoticeKind, title: string, body: string) =>
+    request<Notice>('POST', '/notices', { kind, title, body }),
+  removeNotice: (id: string) => request<void>('DELETE', `/notices/${id}`),
   returnBook: (id: string, damaged: boolean) =>
     request<Circulation>('POST', `/service/circulation/${id}/return`, { damaged }),
 };

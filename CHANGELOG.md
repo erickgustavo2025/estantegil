@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### Adicionado (distribuição, Android e novas funções)
+
+- Imagem Docker da API e `compose` com PostgreSQL, API e site atrás do nginx, com job de CI que sobe a pilha e a verifica.
+- App Android com Capacitor, ícones da marca e APK de debug gerado na CI.
+- Leitura do QR da reserva pela câmera, no site e no app, coberta por teste com câmera simulada.
+- Perfis de monitoria e bibliotecária; mural de avisos publicado pela equipe; cadastro de livros e exemplares pela bibliotecária.
+- Recuperação de senha por link enviado por e-mail.
+
+
 ### Adicionado
 
 - API Java (Spring Boot, Hibernate, Flyway, PostgreSQL) com autenticação, acervo, reservas, retirada e devolução, e 25 testes automatizados com PostgreSQL real, incluindo corridas concorrentes.

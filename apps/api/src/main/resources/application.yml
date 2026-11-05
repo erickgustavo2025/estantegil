@@ -27,6 +27,10 @@ server:
     include-stacktrace: never
 
 management:
+  health:
+    # Um SMTP fora do ar não deve derrubar a API: só a recuperação por e-mail fica indisponível.
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -35,6 +39,8 @@ management:
 estantegil:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  mail:
+    public-url: ${APP_PUBLIC_URL:http://localhost:8080}
   bootstrap:
     staff-email: ${BOOTSTRAP_STAFF_EMAIL:}
     staff-password: ${BOOTSTRAP_STAFF_PASSWORD:}

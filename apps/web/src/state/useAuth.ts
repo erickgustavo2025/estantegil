@@ -52,6 +52,14 @@ export function useAuth() {
       const result = await attempt(() => api.resetPassword(registration, birthDate, password));
       return result.ok ? { ok: true as const } : result;
     },
+    async requestReset(email: string) {
+      const result = await attempt(() => api.forgotPassword(email));
+      return result.ok ? { ok: true as const, message: result.value.message } : result;
+    },
+    async resetWithToken(token: string, password: string) {
+      const result = await attempt(() => api.resetWithToken(token, password));
+      return result.ok ? { ok: true as const } : result;
+    },
     async signOut() {
       await attempt(() => api.logout());
       setUser(null);

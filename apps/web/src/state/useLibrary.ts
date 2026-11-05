@@ -18,6 +18,7 @@ type Dialog =
   | { kind: 'receipt'; id: string }
   | { kind: 'cancel' | 'checkout' | 'return'; id: string }
   | { kind: 'scanner' }
+  | { kind: 'new-book' }
   | null;
 
 const fallbackPolicy: Policy = { maxActive: 2, loanDays: 7, holdHours: 24 };
@@ -25,7 +26,8 @@ const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.';
 
 export function useLibrary(user: Person | null) {
-  const staff = user?.role === 'STAFF';
+  const staff = !!user && user.role !== 'STUDENT';
+  const librarian = user?.role === 'LIBRARIAN';
   const [books, setBooks] = useState<Book[]>([]);
   const [policy, setPolicy] = useState<Policy>(fallbackPolicy);
   const [personal, setPersonal] = useState<Circulation[]>([]);
@@ -60,7 +62,7 @@ export function useLibrary(user: Person | null) {
       const [nextBooks, nextPolicy] = await Promise.all([api.books(), api.policy()]);
       setBooks(nextBooks);
       setPolicy(nextPolicy);
-      if (user.role === 'STAFF') {
+      if (user.role !== 'STUDENT') {
         const [holds, loans] = await Promise.all([api.holds(), api.loans()]);
         setHeld(holds);
         setBorrowed(loans);
@@ -147,10 +149,10 @@ export function useLibrary(user: Person | null) {
       setBusy(false);
     }
   }
-  async function findCode() {
+  async function findCode(value = code) {
     setBusy(true);
     try {
-      const record = await api.lookup(code);
+      const record = await api.lookup(value);
       setFound((current) => [record, ...current.filter((r) => r.id !== record.id)]);
       setCodeError('');
       open({ kind: record.state === 'RESERVED' ? 'checkout' : 'return', id: record.id });
@@ -161,8 +163,11 @@ export function useLibrary(user: Person | null) {
       setBusy(false);
     }
   }
+  function notify(message: string) {
+    setFeedback({ message });
+  }
   function enter(role: Person['role']) {
-    setPage(role === 'STAFF' ? 'service' : 'catalog');
+    setPage(role === 'STUDENT' ? 'catalog' : 'service');
     setFeedback(null);
     setQuery('');
     setCategory('Todos');
@@ -187,6 +192,7 @@ export function useLibrary(user: Person | null) {
     policy,
     page,
     staff,
+    librarian,
     user,
     query,
     category,
@@ -218,6 +224,7 @@ export function useLibrary(user: Person | null) {
     refresh,
     makeReservation,
     findCode,
+    notify,
     enter,
     navItems,
     setQuery,

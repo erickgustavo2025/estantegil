@@ -10,7 +10,8 @@ public record AppProperties(
         @DefaultValue Auth auth,
         @DefaultValue Cors cors,
         @DefaultValue Bootstrap bootstrap,
-        @DefaultValue Demo demo) {
+        @DefaultValue Demo demo,
+        @DefaultValue Mail mail) {
 
     /** Regras de empréstimo provisórias: precisam ser confirmadas com a escola. */
     public record Policy(
@@ -29,6 +30,12 @@ public record AppProperties(
     /** Cria a primeira conta da equipe quando o banco ainda não tem nenhuma. */
     public record Bootstrap(
             String staffEmail, String staffPassword, @DefaultValue("Equipe da biblioteca") String staffName) {}
+
+    /** Recuperação de senha por e-mail. O link aponta para {@code publicUrl}. */
+    public record Mail(
+            @DefaultValue("EstanteGil <nao-responda@estantegil.local>") String from,
+            @DefaultValue("http://localhost:8080") String publicUrl,
+            @DefaultValue("30") int resetMinutes) {}
 
     /**
      * Dados fictícios para a demonstração; nunca ligar em produção. O {@code resetToken} habilita o

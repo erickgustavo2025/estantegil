@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EstanteGil</string>
+    <string name="title_activity_main">EstanteGil</string>
+    <string name="package_name">com.estantegil.app</string>
+    <string name="custom_url_scheme">com.estantegil.app</string>
+</resources>

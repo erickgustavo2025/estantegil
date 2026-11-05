@@ -1,19 +1,13 @@
-import {
-  ArrowRight,
-  BookMarked,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  Keyboard,
-  MapPin,
-  ScanLine,
-} from 'lucide-react';
+import { ArrowRight, BookMarked, CalendarDays, Check, CheckCircle2, MapPin } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useLibraryContext } from '../state/useLibrary';
 import { api } from '../lib/api';
 import { dateLabel, timeLabel } from '../lib/format';
 import { BookCover } from './BookCover';
 import { Feedback, Modal, Status } from './ui';
+import { QrScanner } from './QrScanner';
+import { CopiesPanel } from '../features/catalog/CopiesPanel';
+import { NewBookDialog } from '../features/catalog/NewBookDialog';
 export function LibraryDialogs() {
   const {
     dialog,
@@ -21,6 +15,8 @@ export function LibraryDialogs() {
     open,
     policy,
     staff,
+    librarian,
+    refresh,
     busy,
     dialogError,
     makeReservation,
@@ -30,6 +26,8 @@ export function LibraryDialogs() {
     setDamaged,
     apply,
     codeRef,
+    setCode,
+    findCode,
   } = useLibraryContext();
   return (
     <>
@@ -66,9 +64,12 @@ export function LibraryDialogs() {
               </p>
             </div>
           )}
-          <p className="subtle-note">
-            Capa original criada para esta prévia; não representa uma edição comercial.
-          </p>
+          {librarian && <CopiesPanel bookId={dialog.book.id} onChange={() => void refresh()} />}
+          {dialog.book.cover && (
+            <p className="subtle-note">
+              Capa original criada para esta prévia; não representa uma edição comercial.
+            </p>
+          )}
           {dialogError && <Feedback message={dialogError} error />}
           <div className="modal-actions">
             <button className="button secondary" onClick={close}>
@@ -248,26 +249,20 @@ export function LibraryDialogs() {
           </Modal>
         )}
 
+      {dialog?.kind === 'new-book' && <NewBookDialog />}
+
       {dialog?.kind === 'scanner' && (
-        <Modal title="Leitura de QR code" onClose={close}>
-          <div className="scanner-placeholder">
-            <ScanLine size={64} strokeWidth={1.2} aria-hidden="true" />
-            <h3>A câmera chega com o aplicativo Android.</h3>
-            <p>
-              Nesta prévia, experimente o atendimento digitando o código do comprovante ou
-              escolhendo uma reserva da lista.
-            </p>
-          </div>
-          <button
-            className="button primary wide"
-            onClick={() => {
+        <Modal title="Leitura de QR code" onClose={close} className="scanner-modal">
+          <QrScanner
+            onCode={(value) => {
+              setCode(value);
+              void findCode(value);
+            }}
+            onManual={() => {
               close();
               setTimeout(() => codeRef.current?.focus(), 0);
             }}
-          >
-            <Keyboard size={18} aria-hidden="true" />
-            Usar código manual
-          </button>
+          />
         </Modal>
       )}
     </>

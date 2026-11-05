@@ -82,10 +82,6 @@ test('código inválido preserva valor e informa recuperação', async ({ page }
   await expect(page.getByRole('alert')).toContainText('Código não encontrado');
   await expect(input).toHaveValue('INVALIDO');
   await expect(input).toBeFocused();
-  await page.getByRole('button', { name: 'Escanear QR code' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Nesta prévia');
-  await page.getByRole('button', { name: 'Usar código manual' }).click();
-  await expect(input).toBeFocused();
 });
 
 test('catálogo não cria rolagem horizontal', async ({ page }) => {
@@ -134,6 +130,7 @@ test('recuperação de senha troca a senha e permite entrar', async ({ page }) =
   await firstAccess(page);
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
+  await page.getByRole('button', { name: 'Usar matrícula e nascimento' }).click();
   await page.getByLabel('Matrícula').fill(student.registration);
   await page.getByLabel('Data de nascimento').fill(student.birth);
   await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-22');
@@ -142,4 +139,91 @@ test('recuperação de senha troca a senha e permite entrar', async ({ page }) =
   await expect(page.getByRole('status')).toContainText('Senha atualizada');
   await signIn(page, 'marina@exemplo.com', 'nova-senha-22');
   await expect(page.getByRole('heading', { name: /Sua próxima história/ })).toBeVisible();
+});
+
+test('a equipe lê o QR pela câmera e ainda confirma a entrega', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Escanear QR code' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Conferir retirada' })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(dialog).toContainText('Luiza Santos');
+  await expect(dialog).toContainText('EG-LUIZA1');
+  await dialog.getByRole('button', { name: 'Confirmar retirada' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Retirada registrada');
+});
+
+test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await page.getByRole('button', { name: 'Aviso', exact: true }).click();
+  await page.getByLabel('Título').fill('Biblioteca fechada na sexta');
+  await page.getByLabel('Texto').fill('Voltamos na segunda, às 7h.');
+  await page.getByRole('button', { name: 'Publicar aviso' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Aviso publicado');
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Biblioteca fechada na sexta' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publicar aviso' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Remover o aviso/ })).toHaveCount(0);
+});
+
+test('a bibliotecária cadastra um livro e tira um exemplar de circulação', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await page.getByRole('button', { name: 'Cadastrar livro' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Título').fill('A Hora da Estrela');
+  await form.getByLabel('Autoria').fill('Clarice Lispector');
+  await form.getByLabel('Descrição').fill('Macabéa chega ao Rio de Janeiro.');
+  await form.getByLabel('Ano').fill('1977');
+  await form.getByLabel('Páginas').fill('88');
+  await form.getByLabel('Exemplares').fill('1');
+  await form.getByRole('button', { name: 'Cadastrar livro' }).click();
+  await expect(page.getByRole('status').first()).toContainText('entrou no acervo');
+  await page.getByRole('button', { name: 'Ver A Hora da Estrela', exact: true }).click();
+  const detail = page.getByRole('dialog');
+  await expect(
+    detail.getByRole('img', { name: 'Capa de A Hora da Estrela' }).first(),
+  ).toBeVisible();
+  await detail.getByRole('button', { name: 'Marcar como danificado' }).click();
+  await expect(detail.getByRole('button', { name: 'Voltar a circular' })).toBeVisible();
+  await expect(detail).toContainText('Danificado');
+  await detail.getByRole('button', { name: 'Fechar' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Ver A Hora da Estrela', exact: true }),
+  ).toContainText('Indisponível');
+});
+
+test('a monitoria atende, mas não vê a gestão do acervo', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await expect(page.getByLabel('Código da reserva ou empréstimo')).toBeVisible();
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await expect(page.getByRole('button', { name: 'Cadastrar livro' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Exemplares' })).toHaveCount(0);
+});
+
+test('pedir o link por e-mail responde igual para qualquer endereço', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
+  await page.getByLabel('E-mail').fill('ninguem@exemplo.com');
+  await page.getByRole('button', { name: 'Enviar link' }).click();
+  await expect(page.getByRole('status')).toContainText('Se houver uma conta com esse e-mail');
+});
+
+test('um link de recuperação inválido explica o problema e some da barra', async ({ page }) => {
+  await page.goto('/?redefinir=token-que-nao-existe');
+  await expect(page.getByRole('heading', { name: 'Escolha sua nova senha' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-33');
+  await page.getByLabel('Repita a senha').fill('nova-senha-33');
+  await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  await expect(page.getByRole('alert')).toContainText('Este link é inválido ou expirou');
 });

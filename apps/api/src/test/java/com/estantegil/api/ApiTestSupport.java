@@ -28,10 +28,12 @@ abstract class ApiTestSupport {
     @Autowired DemoDataSeeder seeder;
     @Autowired MutableClock clock;
     @Autowired JdbcTemplate jdbc;
+    @Autowired CapturingMailer mailer;
 
     @BeforeEach
     void resetDatabase() {
         clock.reset();
+        mailer.sent.clear();
         seeder.reset();
     }
 
@@ -68,6 +70,11 @@ abstract class ApiTestSupport {
     String staff() throws Exception {
         return tokenOf(post("/api/auth/login", Map.of(
                 "email", DemoDataSeeder.STAFF_EMAIL, "password", "biblioteca-demo-26"), null));
+    }
+
+    String monitor() throws Exception {
+        return tokenOf(post("/api/auth/login", Map.of(
+                "email", DemoDataSeeder.MONITOR_EMAIL, "password", "biblioteca-demo-26"), null));
     }
 
     JsonNode body(ResultActions result) throws Exception {

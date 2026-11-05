@@ -57,12 +57,20 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login",
                                 "/api/auth/reset-password",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-with-token",
                                 "/api/demo/reset")
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("LIBRARIAN")
                         .requestMatchers("/api/service/**")
-                        .hasRole("STAFF")
+                        .hasAnyRole("MONITOR", "LIBRARIAN")
+                        .requestMatchers(HttpMethod.GET, "/api/notices")
+                        .authenticated()
+                        .requestMatchers("/api/notices/**")
+                        .hasAnyRole("MONITOR", "LIBRARIAN")
                         .requestMatchers("/api/reservations/**", "/api/loans/**")
                         .hasRole("STUDENT")
                         .requestMatchers("/api/**")
