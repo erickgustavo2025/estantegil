@@ -153,3 +153,20 @@ test('a equipe lê o QR pela câmera e ainda confirma a entrega', async ({ page 
   await dialog.getByRole('button', { name: 'Confirmar retirada' }).click();
   await expect(page.getByRole('status').first()).toContainText('Retirada registrada');
 });
+
+test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await page.getByRole('button', { name: 'Aviso', exact: true }).click();
+  await page.getByLabel('Título').fill('Biblioteca fechada na sexta');
+  await page.getByLabel('Texto').fill('Voltamos na segunda, às 7h.');
+  await page.getByRole('button', { name: 'Publicar aviso' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Aviso publicado');
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Biblioteca fechada na sexta' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publicar aviso' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Remover o aviso/ })).toHaveCount(0);
+});

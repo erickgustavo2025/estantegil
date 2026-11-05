@@ -25,4 +25,13 @@ export type Circulation = {
   expiresAt: string;
   dueAt?: string | null;
 };
+export type NoticeKind = 'RECOMMENDATION' | 'CARE' | 'GENERAL';
+export type Notice = {
+  id: string;
+  kind: NoticeKind;
+  title: string;
+  body: string;
+  authorName: string;
+  createdAt: string;
+};
 export type Policy = { maxActive: number; loanDays: number; holdHours: number };

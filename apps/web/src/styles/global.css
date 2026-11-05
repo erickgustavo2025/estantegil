@@ -2418,3 +2418,64 @@ html.modal-open {
     width: 96px;
   }
 }
+
+/* Mural com publicação pela equipe */
+.notice-icon.blue {
+  background: var(--info-bg);
+  color: var(--primary);
+}
+.notice-body {
+  white-space: pre-line;
+}
+.notice-meta {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+}
+.notice-actions .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.danger-text {
+  color: var(--danger);
+}
+.notice-composer {
+  display: grid;
+  gap: 14px;
+  max-width: 850px;
+  padding: 22px;
+  margin-bottom: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.notice-composer h2 {
+  font-size: 18px;
+}
+.notice-composer .filters {
+  margin-top: 0;
+}
+.notice-composer textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px;
+  background: var(--surface);
+}
+.notice-composer textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.notice-composer .button {
+  justify-self: start;
+}

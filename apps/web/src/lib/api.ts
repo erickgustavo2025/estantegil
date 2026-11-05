@@ -1,4 +1,4 @@
-import type { Book, Circulation, Person, Policy } from '../domain/types';
+import type { Book, Circulation, Notice, NoticeKind, Person, Policy } from '../domain/types';
 import { apiBase, canChooseServer } from './server';
 
 export class ApiError extends Error {
@@ -103,6 +103,10 @@ export const api = {
   lookup: (code: string) =>
     request<Circulation>('GET', `/service/lookup?code=${encodeURIComponent(code)}`),
   checkout: (id: string) => request<Circulation>('POST', `/service/circulation/${id}/checkout`),
+  notices: () => request<Notice[]>('GET', '/notices'),
+  publishNotice: (kind: NoticeKind, title: string, body: string) =>
+    request<Notice>('POST', '/notices', { kind, title, body }),
+  removeNotice: (id: string) => request<void>('DELETE', `/notices/${id}`),
   returnBook: (id: string, damaged: boolean) =>
     request<Circulation>('POST', `/service/circulation/${id}/return`, { damaged }),
 };
