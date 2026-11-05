@@ -92,6 +92,10 @@ export const api = {
     setToken(session.token);
     return session.user;
   },
+  forgotPassword: (email: string) =>
+    request<{ message: string }>('POST', '/auth/forgot-password', { email }),
+  resetWithToken: (token: string, password: string) =>
+    request<void>('POST', '/auth/reset-with-token', { token, password }),
   resetPassword: (registration: string, birthDate: string, password: string) =>
     request<void>('POST', '/auth/reset-password', { registration, birthDate, password }),
   async logout() {

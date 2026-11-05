@@ -130,6 +130,7 @@ test('recuperação de senha troca a senha e permite entrar', async ({ page }) =
   await firstAccess(page);
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
+  await page.getByRole('button', { name: 'Usar matrícula e nascimento' }).click();
   await page.getByLabel('Matrícula').fill(student.registration);
   await page.getByLabel('Data de nascimento').fill(student.birth);
   await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-22');
@@ -207,4 +208,22 @@ test('a monitoria atende, mas não vê a gestão do acervo', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Cadastrar livro' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Exemplares' })).toHaveCount(0);
+});
+
+test('pedir o link por e-mail responde igual para qualquer endereço', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
+  await page.getByLabel('E-mail').fill('ninguem@exemplo.com');
+  await page.getByRole('button', { name: 'Enviar link' }).click();
+  await expect(page.getByRole('status')).toContainText('Se houver uma conta com esse e-mail');
+});
+
+test('um link de recuperação inválido explica o problema e some da barra', async ({ page }) => {
+  await page.goto('/?redefinir=token-que-nao-existe');
+  await expect(page.getByRole('heading', { name: 'Escolha sua nova senha' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-33');
+  await page.getByLabel('Repita a senha').fill('nova-senha-33');
+  await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  await expect(page.getByRole('alert')).toContainText('Este link é inválido ou expirou');
 });

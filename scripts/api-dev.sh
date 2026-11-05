@@ -22,7 +22,8 @@ mkdir -p "$HOME/.cache/estantegil-m2"
 docker run --rm --name "$api" --network host --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e SPRING_PROFILES_ACTIVE=demo \
   -e DB_URL=jdbc:postgresql://127.0.0.1:5434/estantegil -e DB_USER=estantegil -e DB_PASSWORD=dev \
-  -e DEMO_RESET_TOKEN=e2e-local \
+  -e DEMO_RESET_TOKEN=e2e-local -e APP_PUBLIC_URL=http://localhost:5173 \
+  -e SPRING_MAIL_HOST -e SPRING_MAIL_PORT \
   -v "$root/apps/api":/app -v "$HOME/.cache/estantegil-m2":/m2 -w /app \
   maven:3.9-eclipse-temurin-21 mvn -B -q -Dmaven.repo.local=/m2 -DskipTests spring-boot:run &
 wait $!

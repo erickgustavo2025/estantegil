@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, LogIn, UserRoundCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LogIn,
+  Mail,
+  UserRoundCheck,
+} from 'lucide-react';
 import type { Person } from '../../domain/types';
 import { Feedback } from '../../components/ui';
 import { apiBase, canChooseServer, chooseServer } from '../../lib/server';
 import type { AuthModel } from '../../state/useAuth';
 
-type View = 'login' | 'first-access' | 'register' | 'recover';
+type View = 'login' | 'first-access' | 'register' | 'recover' | 'recover-identity' | 'reset-token';
 
 const titles: Record<View, { eyebrow: string; title: string; intro: string }> = {
   login: {
@@ -26,7 +35,18 @@ const titles: Record<View, { eyebrow: string; title: string; intro: string }> = 
   recover: {
     eyebrow: 'RECUPERAR SENHA',
     title: 'Vamos criar uma nova senha',
-    intro: 'Confirme a matrícula e a data de nascimento e escolha a nova senha.',
+    intro: 'Informe o e-mail da sua conta. Enviaremos um link que vale por 30 minutos.',
+  },
+  'recover-identity': {
+    eyebrow: 'RECUPERAR SENHA',
+    title: 'Confirme quem é você',
+    intro:
+      'Sem acesso ao e-mail? Confirme a matrícula e a data de nascimento e escolha a nova senha.',
+  },
+  'reset-token': {
+    eyebrow: 'NOVA SENHA',
+    title: 'Escolha sua nova senha',
+    intro: 'Depois de salvar, entre com a nova senha. As sessões abertas serão encerradas.',
   },
 };
 
@@ -135,6 +155,16 @@ export function AuthPage({
   const [serverError, setServerError] = useState('');
   const [serverSaved, setServerSaved] = useState(apiBase() !== '');
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Link do e-mail de recuperação: /?redefinir=<token>. O token sai da barra de endereço na hora.
+  const [resetToken] = useState(
+    () => new URLSearchParams(window.location.search).get('redefinir') ?? '',
+  );
+
+  useEffect(() => {
+    if (!resetToken) return;
+    setView('reset-token');
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [resetToken]);
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
@@ -177,6 +207,17 @@ export function AuthPage({
         const result = await auth.signUp(registration, birthDate, email, password);
         if (result.ok) onEnter(result.person);
         else fail(result.error);
+      } else if (view === 'recover') {
+        const result = await auth.requestReset(email);
+        if (result.ok) {
+          setError('');
+          setNotice(result.message);
+        } else fail(result.error);
+      } else if (view === 'reset-token') {
+        if (!passwordsMatch()) return;
+        const result = await auth.resetWithToken(resetToken, password);
+        if (result.ok) go('login', 'Senha atualizada. Entre com a nova senha.');
+        else fail(result.error);
       } else {
         if (!passwordsMatch()) return;
         const result = await auth.recover(registration, birthDate, password);
@@ -189,7 +230,8 @@ export function AuthPage({
   }
 
   const copy = titles[view];
-  const identity = view === 'first-access' || view === 'recover';
+  const identity = view === 'first-access' || view === 'recover-identity';
+  const choosing = view === 'register' || view === 'recover-identity' || view === 'reset-token';
   return (
     <main id="main" className="auth-layout">
       <section className="auth-hero" aria-hidden="true">
@@ -267,7 +309,7 @@ export function AuthPage({
                 />
               </>
             )}
-            {(view === 'login' || view === 'register') && (
+            {(view === 'login' || view === 'register' || view === 'recover') && (
               <Field
                 id="email"
                 label="E-mail"
@@ -278,17 +320,17 @@ export function AuthPage({
                 required
               />
             )}
-            {view !== 'first-access' && (
+            {(view === 'login' || choosing) && (
               <PasswordField
                 id="password"
-                label={view === 'recover' ? 'Nova senha' : 'Senha'}
+                label={view === 'login' || view === 'register' ? 'Senha' : 'Nova senha'}
                 autoComplete={view === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={setPassword}
                 hint={view === 'login' ? undefined : 'Entre 8 e 72 caracteres.'}
               />
             )}
-            {(view === 'register' || view === 'recover') && (
+            {choosing && (
               <PasswordField
                 id="confirm"
                 label="Repita a senha"
@@ -318,6 +360,12 @@ export function AuthPage({
               )}
               {view === 'recover' && (
                 <>
+                  <Mail size={18} aria-hidden="true" />
+                  Enviar link
+                </>
+              )}
+              {(view === 'recover-identity' || view === 'reset-token') && (
+                <>
                   <KeyRound size={18} aria-hidden="true" />
                   Salvar nova senha
                 </>
@@ -335,10 +383,17 @@ export function AuthPage({
                 </button>
               </>
             ) : (
-              <button className="text-button" onClick={() => go('login')}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                Voltar para o login
-              </button>
+              <>
+                <button className="text-button" onClick={() => go('login')}>
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  Voltar para o login
+                </button>
+                {view === 'recover' && (
+                  <button className="text-button" onClick={() => go('recover-identity')}>
+                    Usar matrícula e nascimento
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
