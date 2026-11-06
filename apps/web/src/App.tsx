@@ -8,6 +8,7 @@ import { CatalogPage } from './features/catalog/CatalogPage';
 import { ShelfPage } from './features/shelf/ShelfPage';
 import { ServicePage } from './features/service/ServicePage';
 import { NoticesPage } from './features/notices/NoticesPage';
+import { PeoplePage } from './features/people/PeoplePage';
 export default function App() {
   const auth = useAuth();
   const model = useLibrary(auth.user);
@@ -99,6 +100,7 @@ export default function App() {
         {page === 'shelf' && !staff && <ShelfPage />}
         {page === 'service' && staff && <ServicePage />}
         {page === 'notices' && <NoticesPage />}
+        {page === 'people' && model.librarian && <PeoplePage />}
         <footer className="page-footer">
           <span>
             EstanteGil <span className="footer-dot">·</span> ETE Adv. José David Gil Rodrigues
