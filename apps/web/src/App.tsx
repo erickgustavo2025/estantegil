@@ -1,4 +1,4 @@
-import { Info, LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from './state/useAuth';
 import { AuthPage } from './features/auth/AuthPage';
 import { LibraryContext, useLibrary } from './state/useLibrary';
@@ -20,22 +20,12 @@ export default function App() {
         Carregando…
       </div>
     );
-  const banner = (
-    <div className="demo-banner">
-      <span>
-        <Info size={15} aria-hidden="true" />
-        <strong>Prévia interativa</strong>
-        <span className="demo-explanation"> · Dados fictícios de demonstração.</span>
-      </span>
-    </div>
-  );
   if (!user)
     return (
       <>
         <a className="skip-link" href="#main">
           Ir para o conteúdo
         </a>
-        {banner}
         <AuthPage auth={auth} onEnter={(person) => enter(person.role)} />
       </>
     );
@@ -44,7 +34,6 @@ export default function App() {
       <a className="skip-link" href="#main">
         Ir para o conteúdo
       </a>
-      {banner}
       <header className="site-header">
         <div className="header-inner">
           <button

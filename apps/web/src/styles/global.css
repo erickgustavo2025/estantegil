@@ -116,38 +116,6 @@ textarea {
 .skip-link:focus {
   top: 8px;
 }
-.demo-banner {
-  min-height: 34px;
-  background: var(--primary);
-  color: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px max(24px, calc((100vw - var(--page-max)) / 2));
-  font-size: 11px;
-  gap: 12px;
-}
-.demo-banner > span,
-.demo-banner button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.demo-banner strong {
-  font-weight: 600;
-}
-.demo-banner button {
-  border: 0;
-  background: transparent;
-  color: white;
-  font-size: 11px;
-  padding: 4px 8px;
-  border-radius: 5px;
-  white-space: nowrap;
-}
-.demo-banner button:hover {
-  background: #ffffff20;
-}
 .site-header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -1426,20 +1394,6 @@ textarea {
 @media (max-width: 700px) {
   body {
     font-size: 14px;
-  }
-  .demo-banner {
-    padding: 5px 14px;
-    gap: 5px;
-    min-height: 39px;
-    font-size: 10px;
-  }
-  .demo-explanation {
-    display: none;
-  }
-  .demo-banner button {
-    min-height: 30px;
-    font-size: 10px;
-    padding-inline: 3px;
   }
   .header-inner {
     padding: 13px 20px;
