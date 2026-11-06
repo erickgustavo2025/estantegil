@@ -9,6 +9,11 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: { androidScheme: 'http' },
   android: { allowMixedContent: false },
+  plugins: {
+    // A interface é clara: ícones escuros na barra de status, mesmo com o aparelho no modo escuro.
+    // O app ocupa a tela inteira; as áreas das barras do sistema chegam como --safe-area-inset-*.
+    SystemBars: { style: 'LIGHT', initialViewportFitValueHint: 'cover' },
+  },
 };
 
 export default config;

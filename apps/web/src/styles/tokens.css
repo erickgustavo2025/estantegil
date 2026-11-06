@@ -21,6 +21,10 @@
   --scroll-track: #f0f3f8;
   --scroll-hover: #657891;
   --page-max: 1184px;
+  /* Áreas das barras do sistema (status e gestos). No app Android, o Capacitor injeta
+     --safe-area-inset-*; no navegador, vale env(). Sem nenhum dos dois, 0. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --primary-deep: #0b2a52;
   --accent-ink: #553d00;
   --radius-xl: 28px;
