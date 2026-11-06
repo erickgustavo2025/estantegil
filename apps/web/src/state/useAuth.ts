@@ -61,8 +61,9 @@ export function useAuth() {
       return result.ok ? { ok: true as const } : result;
     },
     async signOut() {
-      await attempt(() => api.logout());
+      // A tela sai na hora; o pedido para revogar a sessão termina em segundo plano.
       setUser(null);
+      await attempt(() => api.logout());
     },
   };
 }

@@ -102,12 +102,15 @@ export const api = {
     request<void>('POST', '/auth/reset-with-token', { token, password }),
   resetPassword: (registration: string, birthDate: string, password: string) =>
     request<void>('POST', '/auth/reset-password', { registration, birthDate, password }),
+  /** Esquece o token na hora e revoga a sessão com ele, sem atrapalhar um novo login. */
   async logout() {
-    try {
-      await request<void>('POST', '/auth/logout');
-    } finally {
-      setToken(null);
-    }
+    const current = token;
+    setToken(null);
+    if (!current) return;
+    await fetch(`${apiBase()}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${current}` },
+    }).catch(() => undefined);
   },
   me: () => request<Person>('GET', '/me'),
   policy: () => request<Policy>('GET', '/policy'),

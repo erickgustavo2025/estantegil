@@ -42,6 +42,22 @@ describe('cliente da API', () => {
     await expect(api.login('a@b.co', 'errada-123')).rejects.toBeInstanceOf(ApiError);
     expect(hasToken()).toBe(true);
   });
+  it('sair esquece o token na hora e não apaga um login feito em seguida', async () => {
+    setToken('antigo');
+    let finish: (value: unknown) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => new Promise((resolve) => (finish = resolve))),
+    );
+    const leaving = api.logout();
+    expect(hasToken()).toBe(false);
+    const init = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(init.headers.Authorization).toBe('Bearer antigo');
+    setToken('novo');
+    finish({ ok: true, status: 204, json: async () => null });
+    await leaving;
+    expect(hasToken()).toBe(true);
+  });
   it('explica falha de rede sem expor detalhes técnicos', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api.books()).rejects.toMatchObject({ status: 0 });
