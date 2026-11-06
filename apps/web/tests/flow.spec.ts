@@ -11,6 +11,7 @@ const staff = { email: 'equipe@estantegil.test', password: 'biblioteca-demo-26' 
 const student = { registration: '20260001', birth: '2009-03-14' };
 
 async function signIn(page: Page, email: string, password: string) {
+  await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
