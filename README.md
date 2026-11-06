@@ -32,6 +32,9 @@ O QR code tem alternativa manual. A leitura nunca confirma uma entrega automatic
 | Cancelamento e exemplar danificado | Funcionam e persistem |
 | Mural de avisos | Monitoria e bibliotecária publicam; todos leem |
 | Cadastro de livros e exemplares | Só a bibliotecária |
+| Importação de alunos por CSV | Só a bibliotecária; prévia e importação tudo ou nada |
+| Contas da equipe | A bibliotecária cria monitoria e bibliotecárias com convite por link |
+| Desativar e reativar contas | Só a bibliotecária; encerra as sessões na hora |
 | APK Android | APK de debug gerado na CI; assinatura de release pendente |
 | Implantação com Docker | `compose` com banco, API e site |
 | Renovação, fila e relatórios | Evolução futura |
@@ -82,6 +85,8 @@ O perfil de demonstração cria dados **fictícios**. Eles não aparecem na tela
 | Luiza Santos (aluna) | Primeiro acesso com matrícula `20260002` e nascimento `02/08/2009` |
 | Bibliotecária | E-mail `equipe@estantegil.test` e senha `biblioteca-demo-26` |
 | Monitoria | E-mail `monitoria@estantegil.test` e senha `biblioteca-demo-26` |
+
+Para ver a importação, entre como bibliotecária, abra **Pessoas** e cole um CSV como `matricula;nome;nascimento;turma` seguido de linhas como `20260101;Ana Souza;05/04/2010;1º ano A`.
 
 A senha da equipe vem de `apps/api/src/main/resources/application-demo.yml`. As alunas ainda não têm conta, para que o primeiro acesso possa ser testado.
 

@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Adicionado (pessoas)
+
+- Página **Pessoas** para a bibliotecária: importação da lista de alunos por CSV com prévia, busca de alunos, contas da equipe com convite por link e desativação de contas.
+
 ### Adicionado (distribuição, Android e novas funções)
 
 - Imagem Docker da API e `compose` com PostgreSQL, API e site atrás do nginx, com job de CI que sobe a pilha e a verifica.

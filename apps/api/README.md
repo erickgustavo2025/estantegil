@@ -35,6 +35,10 @@ src/main/resources/db/migration/   esquema versionado (Flyway)
 | `POST /api/notices`, `DELETE /api/notices/{id}` | monitoria e bibliotecária | publica e remove avisos |
 | `GET /api/admin/books/{id}/copies` | bibliotecária | exemplares e o estado de cada um |
 | `POST /api/admin/books`, `/books/{id}/copies`, `/copies/{id}/condition` | bibliotecária | cadastra livro, adiciona exemplar, tira ou devolve à circulação |
+| `GET /api/admin/students?q=` | bibliotecária | busca alunos por nome ou matrícula (sem data de nascimento) |
+| `POST /api/admin/students/import?apply=` | bibliotecária | confere ou importa o CSV da secretaria, tudo ou nada |
+| `GET /api/admin/staff`, `POST /api/admin/staff`, `POST /api/admin/staff/{id}/invite` | bibliotecária | lista, cria e reconvida a equipe |
+| `POST /api/admin/people/{id}/active` | bibliotecária | desativa ou reativa uma pessoa |
 | `POST /api/demo/reset` | só com token | reinicia os dados fictícios (testes de navegador) |
 
 Erros voltam como `{"error": "mensagem em português"}`. A sessão é um token aleatório no cabeçalho `Authorization: Bearer`; só o hash SHA-256 dele fica no banco.
@@ -44,6 +48,10 @@ Erros voltam como `{"error": "mensagem em português"}`. A sessão é um token a
 - Uma cópia só entra em uma reserva ou empréstimo ativo: índice único parcial no banco, mais trava das cópias da obra na transação.
 - O limite de livros por aluno é verificado com a linha do aluno travada, então requisições paralelas não o ultrapassam.
 - Reservas vencidas são encerradas antes de cada operação e nunca bloqueiam uma cópia.
+
+## Formato do CSV de alunos
+
+Cabeçalho com `matrícula`, `nome`, `nascimento` e, opcional, `turma`, sem diferença entre maiúsculas e acentos. Separador `;` ou `,` (o que o Excel exporta), campos entre aspas aceitos, datas em `dd/mm/aaaa` ou `aaaa-mm-dd`, até 5.000 alunos e 1 MB. Uma linha inválida bloqueia a importação inteira, e o erro informa só o número da linha e o problema.
 
 ## Rodar e testar
 

@@ -32,6 +32,7 @@ Navegação e ações usam a API, com alunos e acervo fictícios. Banner persist
 - Entrada: sem sessão só aparecem as telas de acesso (login, primeiro acesso, cadastro e recuperação). Aluno vê catálogo e estante; equipe vê atendimento e acervo. As telas protegidas não são renderizadas para o outro papel, e a API recusa as rotas do outro papel.
 - Primeiro acesso: matrícula e data de nascimento (comparadas como texto de calendário, sem fuso) levam ao cadastro de e-mail e senha de 8 a 72 caracteres. Erros de identidade e de login usam mensagem genérica; após 5 falhas o acesso é bloqueado por 15 minutos.
 - Recuperação: repete matrícula e nascimento e define nova senha, encerrando as sessões antigas. A versão real deve enviar um link temporário por e-mail.
+- Pessoas (bibliotecária): importar é conferir e depois importar; o botão de importar só habilita sem erros e com mudanças. Erros citam a linha. Desativar e reativar sempre passam por um diálogo que explica a consequência. O convite mostra o link, diz se foi por e-mail e quanto tempo vale.
 - Enquanto uma ação está em andamento, o botão fica desabilitado; erros do servidor aparecem no diálogo ou no campo, sem navegar para sucesso.
 - A equipe não faz primeiro acesso: as contas são criadas pela escola.
 - Nenhuma tela exibe credenciais ou dados de teste; eles ficam no README e no perfil `demo` da API. O token de sessão fica em `sessionStorage`; falha de rede ou sessão expirada mostram mensagem clara e voltam ao login quando necessário.
