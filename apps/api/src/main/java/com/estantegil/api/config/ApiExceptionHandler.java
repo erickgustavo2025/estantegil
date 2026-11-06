@@ -4,12 +4,17 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -28,6 +33,18 @@ public class ApiExceptionHandler {
     ResponseEntity<Map<String, String>> invalid(Exception e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", "Confira os campos e tente novamente."));
+    }
+
+    /** Rota inexistente, método ou formato não aceito: erro do cliente, não falha do servidor. */
+    @ExceptionHandler({
+        NoResourceFoundException.class,
+        HttpRequestMethodNotSupportedException.class,
+        HttpMediaTypeNotSupportedException.class
+    })
+    ResponseEntity<Map<String, String>> notAccepted(Exception e) {
+        HttpStatusCode status = ((ErrorResponse) e).getStatusCode();
+        String message = status.value() == 404 ? "Não encontrado." : "Pedido não aceito.";
+        return ResponseEntity.status(status).body(Map.of("error", message));
     }
 
     @ExceptionHandler(Exception.class)

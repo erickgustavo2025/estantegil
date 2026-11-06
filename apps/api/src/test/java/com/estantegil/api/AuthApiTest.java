@@ -161,4 +161,11 @@ class AuthApiTest extends ApiTestSupport {
                 .andExpect(status().isNoContent());
         assertThat(jdbc.queryForObject("select count(*) from accounts", Integer.class)).isEqualTo(2);
     }
+
+    @Test
+    void unknownRoutesAndWrongMethodsAreClientErrorsNotServerFailures() throws Exception {
+        String token = marina();
+        get("/api/nao-existe", token).andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Não encontrado."));
+        post("/api/books", Map.of(), token).andExpect(status().isMethodNotAllowed());
+    }
 }
