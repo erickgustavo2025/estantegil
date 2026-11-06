@@ -53,6 +53,8 @@ Manrope em títulos remete à geometria da marca; DM Sans em leitura e controles
 
 ## Layout
 
+Áreas do sistema: no app Android a interface ocupa a tela inteira, por baixo da barra de status e da barra de gestos. O que fica no topo (cabeçalho, tela de entrada, diálogos, saudação de carregamento) usa `--safe-top`, e o que fica embaixo (navegação, folha de detalhes, fim da página) usa `--safe-bottom`; ambos vêm de `--safe-area-inset-*` (Capacitor) ou `env()` e valem 0 no navegador comum. Todo elemento novo fixo ou colado a uma borda precisa respeitar esses valores. Os ícones da barra de status são sempre escuros, porque a interface é clara.
+
 Celular: navegação inferior com rótulos, safe areas, busca grande, duas colunas de capas. Desktop: navegação superior e catálogo de quatro colunas, sem ampliar o celular artificialmente. Conteúdo até 1184px; margens 20px em celular e 40px em desktop. A gestão prioriza lista de solicitações, conferência e ação explícita.
 
 ## Elevation & Depth
@@ -77,6 +79,6 @@ Scrollbar global com track, thumb, hover e forced-colors. Movimento curto (160�
 
 - Mostrar primeiro o que o aluno pode fazer e o que a equipe precisa atender.
 - Manter um livro por obra e estado interno por exemplar.
-- Exibir a identificação da prévia fora das ações do produto.
+- Não manter faixas fixas no topo: o topo é do cabeçalho. Nada de texto de ambiente ("prévia", "demo") na interface.
 - Não fingir persistência, autenticação ou leitura de câmera na demonstração.
 - Não usar carrossel automático, estatísticas decorativas ou grade de cards administrativos no catálogo.
