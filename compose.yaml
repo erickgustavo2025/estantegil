@@ -63,7 +63,8 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     ports:
-      - '127.0.0.1:8080:8080'
+      # Só o próprio computador por padrão. WEB_BIND=0.0.0.0 abre para a rede (teste no celular).
+      - '${WEB_BIND:-127.0.0.1}:8080:8080'
     depends_on:
       api:
         condition: service_healthy
