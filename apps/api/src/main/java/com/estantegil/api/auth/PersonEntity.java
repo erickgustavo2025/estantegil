@@ -28,6 +28,8 @@ public class PersonEntity {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    private boolean active = true;
+
     protected PersonEntity() {}
 
     public static PersonEntity student(
@@ -72,5 +74,34 @@ public class PersonEntity {
 
     public String getInitials() {
         return initials;
+    }
+
+    public String getRegistration() {
+        return registration;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    /** Atualiza os dados vindos da lista da escola. Devolve true se algo mudou. */
+    public boolean updateStudent(String fullName, String detail, String initials, LocalDate birthDate) {
+        boolean changed = !fullName.equals(this.fullName)
+                || !detail.equals(this.detail)
+                || !initials.equals(this.initials)
+                || !birthDate.equals(this.birthDate);
+        this.fullName = fullName;
+        this.detail = detail;
+        this.initials = initials;
+        this.birthDate = birthDate;
+        return changed;
     }
 }

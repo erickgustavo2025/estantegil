@@ -2578,3 +2578,153 @@ html.modal-open {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Pessoas: importação de alunos e contas da equipe */
+.people-tabs {
+  max-width: 850px;
+  margin-bottom: 24px;
+}
+.people-card {
+  display: grid;
+  gap: 14px;
+  max-width: 850px;
+  padding: 22px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.people-card h2,
+.people-list-title {
+  font-size: 18px;
+}
+.people-card input,
+.people-card textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--surface);
+}
+.people-card textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+.people-card .filters {
+  margin-top: 0;
+}
+.people-card > .button {
+  justify-self: start;
+}
+.people-help {
+  font-size: 13px;
+  color: var(--muted);
+}
+.csv-example {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--background);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px dashed #a7b9d0;
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.file-pick:focus-within {
+  outline: 3px solid #2582d6;
+  outline-offset: 3px;
+}
+.file-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.import-preview {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--info-bg);
+  font-size: 14px;
+}
+.import-errors {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.people-list {
+  max-width: 850px;
+}
+.people-list .search-box {
+  margin-bottom: 8px;
+}
+.person-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.person-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.person-main {
+  display: grid;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.person-main small {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.person-rows .text-button {
+  min-height: 44px;
+}
+.invite-box {
+  display: grid;
+  gap: 10px;
+  max-width: 850px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--success-bg);
+  font-size: 14px;
+}
+.invite-box code {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.invite-box .button {
+  justify-self: start;
+}

@@ -7,12 +7,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Bell, BookMarked, BookOpen, ClipboardList } from 'lucide-react';
+import { Bell, BookMarked, BookOpen, ClipboardList, Users } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import type { Book, Circulation, Person, Policy } from '../domain/types';
 import { searchText } from '../lib/format';
 
-type Page = 'catalog' | 'shelf' | 'notices' | 'service';
+type Page = 'catalog' | 'shelf' | 'notices' | 'service' | 'people';
 type Dialog =
   | { kind: 'book'; book: Book }
   | { kind: 'receipt'; id: string }
@@ -179,6 +179,7 @@ export function useLibrary(user: Person | null) {
     ? [
         { id: 'service' as Page, text: 'Atendimento', icon: ClipboardList },
         { id: 'catalog' as Page, text: 'Acervo', icon: BookOpen },
+        ...(librarian ? [{ id: 'people' as Page, text: 'Pessoas', icon: Users }] : []),
         { id: 'notices' as Page, text: 'Avisos', icon: Bell },
       ]
     : [

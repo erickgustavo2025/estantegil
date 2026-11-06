@@ -10,4 +10,6 @@ public interface AccountRepository extends JpaRepository<AccountEntity, UUID> {
     boolean existsByEmailIgnoreCase(String email);
 
     Optional<AccountEntity> findByPersonId(UUID personId);
+
+    java.util.List<AccountEntity> findAllByPersonIdIn(java.util.Collection<UUID> personIds);
 }

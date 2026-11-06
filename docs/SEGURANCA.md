@@ -11,7 +11,10 @@ Já implementado na API:
 - Códigos de reserva aleatórios (8 caracteres, 32 símbolos), de uso restrito ao estado da reserva.
 - Disponibilidade e limites dentro de transações, com índices únicos parciais como última barreira.
 - Recuperação de senha por link: token aleatório de 256 bits, guardado só como hash, válido por 30 minutos e uma única vez. Um link novo cancela os anteriores; usar o link encerra todas as sessões. O link nunca é registrado em log.
-- Gestão do acervo só para a bibliotecária; monitoria e alunos recebem 403.
+- Gestão do acervo, das pessoas e da equipe só para a bibliotecária; monitoria e alunos recebem 403.
+- Conta desativada perde as sessões na hora e não entra por login, primeiro acesso nem recuperação. O aviso de desativação só aparece depois da senha certa. A bibliotecária não desativa a si mesma nem a última bibliotecária ativa.
+- Contas da equipe nascem sem senha utilizável e recebem um convite de uso único, válido por 72 horas. Sem SMTP, o link vai só para a bibliotecária, que o entrega.
+- A importação de alunos não devolve nem registra dados pessoais nos erros, e a listagem nunca mostra a data de nascimento.
 - Contêineres sem root, com sistema de arquivos somente leitura e sem capacidades extras; o banco não publica portas.
 - APK de release só aceita HTTPS; o de debug libera HTTP para testes na rede local. Backup do app desligado.
 - CORS fechado por padrão; erros sem detalhes internos; `GET /actuator/health` é o único endpoint de gestão exposto.
@@ -29,7 +32,7 @@ Limitações conhecidas, a tratar antes de uso real:
 
 Por decisão explícita do solicitante, matrícula e nascimento habilitam o cadastro de e-mail e senha. Esses dados podem ser conhecidos por terceiros; o fluxo não comprova identidade forte e pode permitir apropriação de um cadastro ainda não ativado. Limite de tentativas e erros genéricos reduzem abuso, mas não eliminam essa limitação.
 
-Usar somente alunos fictícios até uma avaliação institucional do cadastro e da proteção de dados. Não publicar lista real de alunos, nascimentos ou exportações no repositório.
+Usar somente alunos fictícios até uma avaliação institucional do cadastro e da proteção de dados (LGPD: são dados de menores). A importação por CSV existe para essa etapa, mas a lista real só deve entrar com a aprovação da escola. Não publicar lista real de alunos, nascimentos ou exportações no repositório.
 
 ## Requisitos de implementação (referência)
 

@@ -34,6 +34,7 @@ abstract class ApiTestSupport {
     void resetDatabase() {
         clock.reset();
         mailer.sent.clear();
+        mailer.configured = true;
         seeder.reset();
     }
 

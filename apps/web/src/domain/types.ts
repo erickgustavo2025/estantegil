@@ -46,4 +46,28 @@ export type NewBook = {
   copies: number;
   recommendation?: string;
 };
+export type StudentRow = {
+  id: string;
+  name: string;
+  registration: string;
+  detail: string;
+  active: boolean;
+  hasAccount: boolean;
+};
+export type ImportResult = {
+  applied: boolean;
+  created: number;
+  updated: number;
+  unchanged: number;
+  errors: { line: number; message: string }[];
+};
+export type StaffMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: Exclude<Role, 'STUDENT'>;
+  active: boolean;
+  invitePending: boolean;
+};
+export type Invite = { inviteLink: string; emailed: boolean };
 export type Policy = { maxActive: number; loanDays: number; holdHours: number };

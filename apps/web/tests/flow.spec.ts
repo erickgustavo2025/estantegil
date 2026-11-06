@@ -11,6 +11,7 @@ const staff = { email: 'equipe@estantegil.test', password: 'biblioteca-demo-26' 
 const student = { registration: '20260001', birth: '2009-03-14' };
 
 async function signIn(page: Page, email: string, password: string) {
+  await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -226,4 +227,70 @@ test('um link de recuperação inválido explica o problema e some da barra', as
   await page.getByLabel('Repita a senha').fill('nova-senha-33');
   await page.getByRole('button', { name: 'Salvar nova senha' }).click();
   await expect(page.getByRole('alert')).toContainText('Este link é inválido ou expirou');
+});
+
+async function openPeople(page: Page) {
+  await page.getByRole('button', { name: 'Pessoas' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Pessoas', level: 1 })).toBeVisible();
+}
+
+test('a bibliotecária importa a lista e o aluno novo faz o primeiro acesso', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await openPeople(page);
+  await page
+    .getByLabel('Ou cole o conteúdo')
+    .fill('matricula;nome;nascimento;turma\n20260101;Ana Souza;05/04/2010;1º ano A\n2026;Erro;x;y');
+  await page.getByRole('button', { name: 'Conferir arquivo' }).click();
+  await expect(page.getByText('Linha 3:')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Importar/ })).toBeDisabled();
+  await page
+    .getByLabel('Ou cole o conteúdo')
+    .fill('matricula;nome;nascimento;turma\n20260101;Ana Souza;05/04/2010;1º ano A');
+  await page.getByRole('button', { name: 'Conferir arquivo' }).click();
+  await page.getByRole('button', { name: 'Importar 1 alunos' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Lista importada');
+  await page.getByLabel('Buscar aluno por nome ou matrícula').fill('Ana');
+  await expect(page.locator('.person-rows li', { hasText: 'Ana Souza' })).toContainText(
+    'Sem primeiro acesso',
+  );
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+
+  await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await page.getByLabel('Matrícula').fill('20260101');
+  await page.getByLabel('Data de nascimento').fill('2010-04-05');
+  await page.getByRole('button', { name: 'Confirmar dados' }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
+});
+
+test('a bibliotecária convida a monitoria e desativa uma aluna', async ({ page }) => {
+  await page.goto('/');
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
+  await openPeople(page);
+  await page.getByLabel('Buscar aluno por nome ou matrícula').fill('Marina');
+  await page.getByRole('button', { name: 'Desativar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Desativar' }).click();
+  await expect(page.getByText('Desativado', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Equipe', exact: true }).click();
+  await page.getByLabel('Nome').fill('Pedro Alves');
+  await page.getByLabel('E-mail').fill('pedro@escola.com');
+  await page.getByRole('button', { name: 'Criar acesso e convite' }).click();
+  const link = await page.locator('.invite-box code').innerText();
+  expect(link).toContain('?redefinir=');
+  await expect(page.getByText('Convite pendente')).toBeVisible();
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+
+  await signIn(page, 'marina@exemplo.com', 'senha-segura-1');
+  await expect(page.getByRole('alert')).toContainText('Esta conta está desativada');
+
+  await page.goto(new URL(link).pathname + new URL(link).search);
+  await page.getByLabel('Nova senha', { exact: true }).fill('senha-do-pedro');
+  await page.getByLabel('Repita a senha').fill('senha-do-pedro');
+  await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  await signIn(page, 'pedro@escola.com', 'senha-do-pedro');
+  await expect(page.getByLabel('Código da reserva ou empréstimo')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pessoas' })).toHaveCount(0);
 });
