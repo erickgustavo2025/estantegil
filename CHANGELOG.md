@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Adicionado (publicação)
+
+- `vercel.json` com dois serviços na Vercel: o site estático e a API Java em contêiner, no mesmo endereço com HTTPS. Guia em `docs/VERCEL.md`.
+- A API aceita o endereço do banco no formato do Neon (`DATABASE_URL_UNPOOLED` ou `DATABASE_URL`) quando `DB_URL` não é definido, com testes.
+
 ### Adicionado (pessoas)
 
 - Página **Pessoas** para a bibliotecária: importação da lista de alunos por CSV com prévia, busca de alunos, contas da equipe com convite por link e desativação de contas.
