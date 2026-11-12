@@ -20,14 +20,14 @@
 .auth-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: calc(100dvh - 34px);
+  min-height: 100dvh;
 }
 .auth-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 56px 56px 48px;
+  padding: calc(56px + var(--safe-top)) 56px calc(48px + var(--safe-bottom));
   color: #fff;
   overflow: hidden;
   isolation: isolate;
@@ -76,7 +76,7 @@
 .auth-panel {
   display: grid;
   place-items: center;
-  padding: 40px 24px;
+  padding: calc(40px + var(--safe-top)) 24px calc(40px + var(--safe-bottom));
 }
 .auth-card {
   width: min(440px, 100%);
@@ -199,7 +199,7 @@
   }
   .auth-panel {
     place-items: start center;
-    padding: 28px 20px 40px;
+    padding: calc(28px + var(--safe-top)) 20px calc(40px + var(--safe-bottom));
   }
   .auth-brand {
     margin-bottom: 26px;

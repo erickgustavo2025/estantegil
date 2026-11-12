@@ -15,7 +15,24 @@ O app precisa de uma API acessível pela rede:
 
 A API precisa aceitar a origem do app. No `.env` do servidor, use `CORS_ALLOWED_ORIGINS=http://localhost`.
 
+### Testar no celular pela rede Wi-Fi
+
+Com o computador e o celular na mesma rede e o `compose` rodando:
+
+1. No `.env`, defina `WEB_BIND=0.0.0.0` e `CORS_ALLOWED_ORIGINS=http://localhost`. Deixe `DEMO_RESET_TOKEN` vazio.
+2. `docker compose up -d` para aplicar.
+3. Descubra o IP do computador (por exemplo, `hostname -I`) e, se houver firewall, libere a porta 8080 na rede local.
+4. No app, em **Servidor da biblioteca**, informe `http://<IP do computador>:8080`.
+
+Isso expõe o app, com a senha de demonstração, a todos da rede. Faça só o teste e depois volte `WEB_BIND` para `127.0.0.1`.
+
 O build de debug aceita HTTP para facilitar o teste na rede local. O build de release só aceita HTTPS.
+
+## Barras do sistema
+
+O app ocupa a tela inteira, e o Capacitor informa a altura da barra de status e da barra de gestos como `--safe-area-inset-top` e `--safe-area-inset-bottom`. A interface reserva esse espaço (`--safe-top` e `--safe-bottom`, em `tokens.css`) no cabeçalho, na tela de entrada, nos diálogos e na navegação inferior. Os ícones da barra de status ficam escuros mesmo com o aparelho no modo escuro (`SystemBars.style` em `capacitor.config.ts`).
+
+Dois testes de navegador (`barras do sistema`) simulam essas barras e falham se algum texto, botão ou imagem de qualquer tela ficar por baixo delas.
 
 ## Câmera
 

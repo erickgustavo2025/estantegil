@@ -4,7 +4,7 @@ Identidade: [DESIGN.md](DESIGN.md). Regras: [PRODUTO.md](docs/PRODUTO.md).
 
 ## Escopo da primeira prévia
 
-Navegação e ações usam a API, com alunos e acervo fictícios. Banner persistente informa que são dados de demonstração. O papel (aluno ou equipe) vem da conta que entrou; não existe atalho para trocar de papel. Não enviar dados a serviço externo. Nenhum estado simulado deve ser apresentado como operação persistida.
+Navegação e ações usam a API, com alunos e acervo fictícios. Não há faixa de aviso fixa no topo; o README e o perfil `demo` da API deixam claro que os dados são fictícios. O papel (aluno ou equipe) vem da conta que entrou; não existe atalho para trocar de papel. Não enviar dados a serviço externo. Nenhum estado simulado deve ser apresentado como operação persistida.
 
 ## Canonical UI Map
 

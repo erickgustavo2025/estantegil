@@ -294,3 +294,87 @@ test('a bibliotecária convida a monitoria e desativa uma aluna', async ({ page 
   await expect(page.getByLabel('Código da reserva ou empréstimo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pessoas' })).toHaveCount(0);
 });
+
+// No app Android a interface ocupa a tela inteira e o Capacitor informa a altura das barras do
+// sistema em --safe-area-inset-*. Estes testes simulam essas barras e conferem que nenhum texto,
+// botão ou imagem fica por baixo delas, em todas as telas.
+const bars = { top: 36, bottom: 24 };
+
+async function simulateSystemBars(page: Page) {
+  await page.evaluate(({ top, bottom }) => {
+    const root = document.documentElement.style;
+    root.setProperty('--safe-area-inset-top', `${top}px`);
+    root.setProperty('--safe-area-inset-bottom', `${bottom}px`);
+  }, bars);
+}
+
+async function expectClearOfSystemBars(page: Page, where: string) {
+  // Conteúdo que rolou para cima passa por baixo da barra de status, e isso é normal.
+  // Aqui vale o que aparece com a página no topo.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const problems = await page.evaluate(({ top, bottom }) => {
+    const found: string[] = [];
+    const visual = new Set(['img', 'svg', 'input', 'textarea', 'video', 'canvas', 'button']);
+    for (const el of document.body.querySelectorAll('*')) {
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || +style.opacity === 0)
+        continue;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
+      if (!hasText && !visual.has(el.tagName.toLowerCase())) continue;
+      const label = `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
+      if (rect.bottom > 0 && rect.top < top - 0.5) found.push(`sob a barra de status: ${label}`);
+      const nav = el.closest('.mobile-nav');
+      if (nav && rect.bottom > innerHeight - bottom + 0.5)
+        found.push(`sob a barra de gestos: ${label}`);
+    }
+    return found;
+  }, bars);
+  expect(problems, `Telas cobertas pelas barras do sistema em: ${where}`).toEqual([]);
+}
+
+test('nenhuma tela do aluno fica sob as barras do sistema', async ({ page }) => {
+  await page.goto('/');
+  await simulateSystemBars(page);
+  await expectClearOfSystemBars(page, 'login');
+  await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+  await expectClearOfSystemBars(page, 'primeiro acesso');
+  await page.getByRole('button', { name: 'Voltar para o login' }).click();
+  await page.goto('/?redefinir=qualquer');
+  await simulateSystemBars(page);
+  await expectClearOfSystemBars(page, 'nova senha');
+
+  await page.goto('/');
+  await firstAccess(page);
+  await simulateSystemBars(page);
+  await expectClearOfSystemBars(page, 'catálogo');
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await expectClearOfSystemBars(page, 'detalhes do livro');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await expectClearOfSystemBars(page, 'avisos');
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expectClearOfSystemBars(page, 'minha estante');
+});
+
+test('nenhuma tela da equipe fica sob as barras do sistema', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await simulateSystemBars(page);
+  await expectClearOfSystemBars(page, 'atendimento');
+  await page.getByRole('button', { name: 'Escanear QR code' }).click();
+  await expectClearOfSystemBars(page, 'leitor de QR');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await expectClearOfSystemBars(page, 'acervo');
+  await page.getByRole('button', { name: 'Cadastrar livro' }).click();
+  await expectClearOfSystemBars(page, 'cadastro de livro');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Pessoas' }).first().click();
+  await expectClearOfSystemBars(page, 'pessoas, alunos');
+  await page.getByRole('button', { name: 'Equipe', exact: true }).click();
+  await expectClearOfSystemBars(page, 'pessoas, equipe');
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await expectClearOfSystemBars(page, 'avisos');
+});
