@@ -223,3 +223,42 @@
     transition: none;
   }
 }
+
+.download-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.download-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.download-note {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.download-check {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.download-check summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.download-check code {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
