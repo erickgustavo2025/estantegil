@@ -6,6 +6,19 @@ O app é a mesma interface web empacotada com Capacitor 8 (`apps/web/android`). 
 
 Cada push e pull request gera um APK de debug no GitHub Actions (job `android`). Na página da execução, em **Artifacts**, baixe `estantegil-debug-apk`. Ele fica disponível por 14 dias e não é assinado para loja: o Android vai pedir permissão para instalar apps de fontes desconhecidas.
 
+## Página de download no site
+
+O site tem a página `/baixar` (link "Baixar o app Android" na tela de entrada), que entrega o APK com as instruções de instalação. O repositório é privado, então o arquivo fica no próprio site: `apps/web/public/app/EstanteGil.apk`, com `app.json` (tamanho e SHA-256 mostrados na página).
+
+Para publicar um APK novo (baixado do artefato `estantegil-debug-apk` da CI):
+
+```bash
+bash scripts/update-apk.sh caminho/do/app-debug.apk
+git commit -m "chore(android): atualiza o APK da página de download"
+```
+
+O `.gitignore` bloqueia `*.apk`; o script força a entrada só desse arquivo. Cada APK novo soma cerca de 7 MB ao histórico. Como cada build de debug usa uma assinatura própria, quem já tem o app instalado precisa desinstalá-lo antes de instalar uma versão nova.
+
 ## Apontar para a API
 
 O app precisa de uma API acessível pela rede:

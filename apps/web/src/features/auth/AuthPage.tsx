@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { Person } from '../../domain/types';
 import { Feedback } from '../../components/ui';
-import { apiBase, canChooseServer, chooseServer } from '../../lib/server';
+import { apiBase, canChooseServer, chooseServer, isNative } from '../../lib/server';
 import type { AuthModel } from '../../state/useAuth';
 
 type View = 'login' | 'first-access' | 'register' | 'recover' | 'recover-identity' | 'reset-token';
@@ -381,6 +381,11 @@ export function AuthPage({
                 <button className="text-button" onClick={() => go('recover')}>
                   Esqueci minha senha
                 </button>
+                {!isNative() && (
+                  <a className="text-button" href="/baixar">
+                    Baixar o app Android
+                  </a>
+                )}
               </>
             ) : (
               <>

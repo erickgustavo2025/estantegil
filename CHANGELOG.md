@@ -4,6 +4,7 @@
 
 ### Adicionado (publicação)
 
+- Página `/baixar` no site, com o APK do app Android e o passo a passo de instalação, e o link "Baixar o app Android" na tela de entrada. Atualização do arquivo com `scripts/update-apk.sh`.
 - `vercel.json` com dois serviços na Vercel: o site estático e a API Java em contêiner, no mesmo endereço com HTTPS. Guia em `docs/VERCEL.md`.
 - A API aceita o endereço do banco no formato do Neon (`DATABASE_URL_UNPOOLED` ou `DATABASE_URL`) quando `DB_URL` não é definido, com testes.
 

@@ -9,11 +9,13 @@ import { ShelfPage } from './features/shelf/ShelfPage';
 import { ServicePage } from './features/service/ServicePage';
 import { NoticesPage } from './features/notices/NoticesPage';
 import { PeoplePage } from './features/people/PeoplePage';
+import { DownloadPage, isDownloadPage } from './features/download/DownloadPage';
 export default function App() {
   const auth = useAuth();
   const model = useLibrary(auth.user);
   const { staff, page, navigate, navItems, feedback, enter } = model;
   const { user } = auth;
+  if (isDownloadPage()) return <DownloadPage />;
   if (auth.restoring)
     return (
       <div className="boot" role="status">

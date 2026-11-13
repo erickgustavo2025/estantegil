@@ -338,6 +338,11 @@ test('nenhuma tela do aluno fica sob as barras do sistema', async ({ page }) => 
   await page.goto('/');
   await simulateSystemBars(page);
   await expectClearOfSystemBars(page, 'login');
+  await page.getByRole('link', { name: 'Baixar o app Android' }).click();
+  await simulateSystemBars(page);
+  await expectClearOfSystemBars(page, 'baixar o app');
+  await page.goto('/');
+  await simulateSystemBars(page);
   await page.getByRole('button', { name: 'Primeiro acesso' }).click();
   await expectClearOfSystemBars(page, 'primeiro acesso');
   await page.getByRole('button', { name: 'Voltar para o login' }).click();
@@ -377,4 +382,18 @@ test('nenhuma tela da equipe fica sob as barras do sistema', async ({ page }) =>
   await expectClearOfSystemBars(page, 'pessoas, equipe');
   await page.getByRole('button', { name: 'Avisos' }).first().click();
   await expectClearOfSystemBars(page, 'avisos');
+});
+
+test('a página de download do app abre sem entrar e entrega o APK', async ({ page, request }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Baixar o app Android' }).click();
+  await expect(page).toHaveURL(/\/baixar$/);
+  await expect(page.getByRole('heading', { name: 'Baixe o aplicativo' })).toBeVisible();
+  const link = page.getByRole('link', { name: /Baixar o app \(/ });
+  await expect(link).toHaveAttribute('href', '/app/EstanteGil.apk');
+  const apk = await request.get('/app/EstanteGil.apk');
+  expect(apk.status()).toBe(200);
+  expect((await apk.body()).length).toBeGreaterThan(1_000_000);
+  await page.getByRole('link', { name: 'Voltar para o login' }).click();
+  await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
 });
