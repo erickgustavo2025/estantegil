@@ -10,17 +10,21 @@ navegador / app Android
                                   rede privada (.internal)                      (TLS)
 ```
 
-Os dois apps vêm de imagens no GHCR que a CI publica sozinha a cada merge na `main` (workflow **Imagens**): `ghcr.io/erickgustavo2025/estantegil-api:main` e `ghcr.io/erickgustavo2025/estantegil-web:main`. Elas são `linux/amd64`, que é o que a Altare roda.
+Os dois apps vêm de imagens privadas no GHCR que a CI publica sozinha a cada merge na `main` (workflow **Imagens**): `ghcr.io/erickgustavo2025/estantegil-api:main` e `ghcr.io/erickgustavo2025/estantegil-web:main`. Elas são `linux/amd64`, que é o que a Altare roda.
 
-## 1. Imagens públicas no GitHub
+## 1. Imagens privadas e um token de leitura
 
-A Altare baixa as imagens sem credencial se os pacotes forem públicos. A imagem só contém o site compilado e o `.jar` da API; segredos nunca entram nela (ficam nas variáveis do app).
+Os pacotes do GHCR ficam **privados** (é como o workflow os cria), então a Altare precisa de um login para baixá-los. Crie um token só para isso:
 
-1. Confira em **Actions → Imagens** que a última execução na `main` passou.
-2. Em `github.com/erickgustavo2025?tab=packages`, abra `estantegil-api` e depois `estantegil-web`.
-3. Em cada um: **Package settings → Danger Zone → Change visibility → Public**, digitando o nome do pacote para confirmar.
+1. No GitHub: **Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)**.
+2. Nome `altare-leitura-ghcr`, validade (por exemplo, 1 ano) e **apenas** a permissão `read:packages`. O GitHub só aceita o token clássico para pacotes.
+3. Copie o token na hora (ele não aparece de novo) e guarde-o num gerenciador de senhas. Você vai colá-lo nos dois apps da Altare, nos passos 3 e 4. **Não o coloque em arquivos do repositório, em chat ou em issues.**
 
-Se preferir manter privados, a Altare aceita um login de registry (usuário e token com `read:packages`) em **Private registry**, em cada app.
+Quando o token expirar ou for revogado, a Altare deixa de conseguir baixar as imagens novas (o app que já está rodando continua). Crie outro e troque em **Settings → Image** de cada app.
+
+Confira em **Actions → Imagens** que a última execução na `main` passou, e que `estantegil-api` e `estantegil-web` aparecem em `github.com/erickgustavo2025?tab=packages`, ainda como **Private**.
+
+Se um dia preferir tornar os pacotes públicos, a Altare baixa sem login: em cada pacote, **Package settings → Danger Zone → Change visibility**. A imagem só contém o site compilado e o `.jar` da API; segredos ficam nas variáveis do app.
 
 ## 2. Banco de dados
 
@@ -29,7 +33,7 @@ Se preferir manter privados, a Altare aceita um login de registry (usuário e to
 
 ## 3. App da API
 
-1. **Apps → New app → Docker image**, imagem `ghcr.io/erickgustavo2025/estantegil-api:main`, e **Check**. A porta deve vir como `8081`.
+1. **Apps → New app → Docker image**, imagem `ghcr.io/erickgustavo2025/estantegil-api:main`. Ligue **Private registry** e informe o usuário `erickgustavo2025` e o token do passo 1. Depois, **Check**: a porta deve vir como `8081`.
 2. Nome `estantegil-api`, a mesma região do banco, **memória de 768 MB ou mais** (a JVM precisa) e CPU de 50% a 100%.
 3. Ligue **Update automatically**: a cada merge na `main`, a Altare puxa a imagem nova em até 15 minutos.
 4. Variáveis (você digita; não coloque senhas em lugar nenhum além deste formulário):
@@ -47,7 +51,7 @@ Se preferir manter privados, a Altare aceita um login de registry (usuário e to
 
 ## 4. App do site
 
-1. **Apps → New app → Docker image**, imagem `ghcr.io/erickgustavo2025/estantegil-web:main`, **Check**. A porta deve vir como `8080`.
+1. **Apps → New app → Docker image**, imagem `ghcr.io/erickgustavo2025/estantegil-web:main`, com **Private registry** (mesmo usuário e token) e **Check**. A porta deve vir como `8080`.
 2. Nome `estantegil`, a mesma região, memória de 128 MB já basta.
 3. Variáveis:
 
