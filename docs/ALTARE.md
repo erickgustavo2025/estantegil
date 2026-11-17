@@ -2,6 +2,8 @@
 
 A Altare roda imagens Docker com endereço HTTPS e oferece PostgreSQL 17 gerenciado. No plano **Always Free** cabem o site, a API e o banco do EstanteGil sem gastar Bolts: apps usam a reserva da equipe (6 GB de memória, 150% de CPU, 10 GB de disco e 4 vagas de app), e o Postgres tem 1 banco de 256 MB de memória e 1 GB de disco.
 
+> **Este projeto usa o site na Vercel e só a API e o banco na Altare**: veja [VERCEL.md](VERCEL.md). Pule o passo 4 (app do site); ele serve a quem quiser tudo na Altare.
+
 ```text
 navegador / app Android
         │  https://estantegil.go.altare.global
@@ -49,7 +51,7 @@ Se um dia preferir tornar os pacotes públicos, a Altare baixa sem login: em cad
 5. No banco, em **Overview → Connect to an app**, escolha `estantegil-api` e **Connect**. A Altare cria `DATABASE_URL` e `PG*` e reinicia o app. A API entende `DATABASE_URL` sozinha, com TLS.
 6. Ao subir, o Flyway cria as tabelas e a API cria a conta da bibliotecária. O log do app mostra `Conta inicial da equipe criada`.
 
-## 4. App do site
+## 4. App do site (opcional: só se não usar a Vercel)
 
 1. **Apps → New app → Docker image**, imagem `ghcr.io/erickgustavo2025/estantegil-web:main`, com **Private registry** (mesmo usuário e token) e **Check**. A porta deve vir como `8080`.
 2. Nome `estantegil`, a mesma região, memória de 128 MB já basta.
@@ -66,11 +68,11 @@ Se um dia preferir tornar os pacotes públicos, a Altare baixa sem login: em cad
 ## 5. Conferir
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://<endereço>/            # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://<endereço>/api/books   # 401: a API responde e exige login
+curl -s https://<endereço da API>/actuator/health                          # {"status":"UP"}
+curl -s -o /dev/null -w '%{http_code}\n' https://<endereço da API>/api/books   # 401: a API responde e exige login
 ```
 
-Entre no site com o e-mail e a senha da bibliotecária definidos no passo 3. O acervo começa vazio: cadastre os livros em **Acervo → Cadastrar livro**. Alunos entram pela importação de CSV em **Pessoas**, o que só deve ser feito com a aprovação da escola (dados de menores, LGPD).
+Entre no site com o e-mail e a senha da bibliotecária definidos no passo 3. Depois do primeiro login, **apague as variáveis `BOOTSTRAP_STAFF_EMAIL` e `BOOTSTRAP_STAFF_PASSWORD`** do app da API (isso o reinicia): a conta já existe, e a senha deixa de ficar guardada em texto. O acervo começa vazio: cadastre os livros em **Acervo → Cadastrar livro**. Alunos entram pela importação de CSV em **Pessoas**, o que só deve ser feito com a aprovação da escola (dados de menores, LGPD).
 
 ## 6. App Android
 

@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Alterado (hospedagem)
+
+- A Vercel publica só o site e repassa `/api` para a API na Altare; a API deixa de rodar na Vercel. `docs/VERCEL.md` e `docs/ALTARE.md` descrevem o formato.
+
 ### Adicionado (hospedagem na Altare)
 
 - Workflow que publica as imagens da API e do site no GHCR depois das verificações na `main`.
