@@ -69,10 +69,10 @@ jobs:
             apps/web/android/app/*.gradle*
             apps/web/android/gradle/wrapper/gradle-wrapper.properties
       - run: npm ci
-      # Sem ANDROID_API_URL, o APK de teste pede o endereço do servidor na tela de entrada.
+      # O APK já sai apontando para a API da Altare; a variável ANDROID_API_URL troca o endereço.
       - run: npm run build
         env:
-          VITE_API_URL: ${{ vars.ANDROID_API_URL }}
+          VITE_API_URL: ${{ vars.ANDROID_API_URL || 'https://estantegil-api.go.altare.global' }}
       - run: npx cap sync android
       - name: Gerar APK de debug
         working-directory: apps/web/android
