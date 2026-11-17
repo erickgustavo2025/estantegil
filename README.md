@@ -148,9 +148,9 @@ O site fica em `http://localhost:8080`, e o nginx encaminha `/api` para a API. O
 
 A imagem web publicada no GHCR (`v0.1.0-alpha.1`) é anterior à API e só mostra a prévia antiga. As imagens novas ainda não foram publicadas: isso acontece com a próxima tag de versão.
 
-### Publicar na Vercel
+### Publicar: site na Vercel, API e banco na Altare
 
-O `vercel.json` publica o site e a API Java no mesmo endereço com HTTPS, com o PostgreSQL no Neon. O passo a passo, feito só pelo navegador, está em [docs/VERCEL.md](docs/VERCEL.md).
+O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java na Altare (`https://estantegil-api.go.altare.global`), com o PostgreSQL gerenciado da Altare. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/ALTARE.md](docs/ALTARE.md).
 
 ### App Android
 
@@ -179,4 +179,4 @@ Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela 
 
 ## Próxima etapa
 
-Publicar na Vercel seguindo [docs/VERCEL.md](docs/VERCEL.md), assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.
+Assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.

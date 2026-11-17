@@ -1,58 +1,38 @@
-# Publicar na Vercel com banco no Neon
+# Site na Vercel, API e banco na Altare
 
-Este guia coloca o EstanteGil no ar num endereço público com HTTPS, sem instalar nada no computador. Tudo é feito pelo navegador.
-
-## Como fica
+O site (arquivos estáticos) fica na Vercel, que dá o endereço `https://<projeto>.vercel.app` e cuida do HTTPS. A API Java e o PostgreSQL ficam na Altare (veja [ALTARE.md](ALTARE.md)). A Vercel repassa as chamadas `/api` para a API, então para o navegador tudo continua num endereço só.
 
 ```text
-navegador ──► https://<projeto>.vercel.app
-                 ├─ /api/...  ──► API Java (Spring + Hibernate) num contêiner da Vercel ──► PostgreSQL no Neon
+navegador ──► https://estantegil.vercel.app
+                 ├─ /api/...  ──(a Vercel repassa)──► https://estantegil-api.go.altare.global ──► Postgres da Altare
                  └─ o resto   ──► site React (arquivos estáticos)
 ```
 
-- O `vercel.json` na raiz descreve os dois serviços: `web` (o site) e `api` (a API Java, montada a partir de `apps/api/Dockerfile`).
-- O banco continua sendo acessado só pela API Java, com Hibernate. O Neon apenas hospeda o PostgreSQL.
-- A API entende sozinha o endereço que o Neon cria (`DATABASE_URL_UNPOOLED` ou `DATABASE_URL`). Quem define `DB_URL` continua usando o formato JDBC de antes.
-- O Flyway cria as tabelas na primeira subida.
+O repasse está no `vercel.json` da raiz:
 
-## Passo a passo
+- **Build:** `npm --prefix apps/web ci` e `npm --prefix apps/web run build`, com saída em `apps/web/dist`. O diretório raiz do projeto na Vercel é a raiz do repositório.
+- **`/api/*`:** vai para `https://estantegil-api.go.altare.global/api/*`. Esse endereço está escrito no arquivo, porque a Vercel não lê variáveis nessa regra. Se o app da API na Altare tiver outro endereço, troque aqui.
+- **O resto:** cai no `index.html` (o site é uma aplicação de página única).
+- **Política de segurança (CSP):** continua `connect-src 'self'`, porque o navegador só fala com o próprio endereço da Vercel.
 
-### 1. Criar o projeto na Vercel
+## O que a API precisa saber
 
-1. Entre em [vercel.com](https://vercel.com) com a conta do GitHub.
-2. **Add New → Project** e escolha o repositório `estantegil`. Se ele não aparecer, use **Adjust GitHub App Permissions** e libere o repositório.
-3. Dê um nome ao projeto (por exemplo, `estantegil`). O endereço será `https://<nome>.vercel.app`; anote-o.
-4. Deixe o diretório raiz como está (a raiz do repositório). **Ainda não clique em Deploy**: abra **Environment Variables** e cadastre as variáveis do passo 3. Se já tiver feito o deploy, tudo bem: cadastre depois e faça um **Redeploy**.
+No app da API, na Altare, estas variáveis liberam o site (alterar variáveis reinicia o app):
 
-### 2. Criar o banco no Neon
+| Variável | Valor |
+| --- | --- |
+| `CORS_ALLOWED_ORIGINS` | `https://estantegil.vercel.app,http://localhost` (o `http://localhost` é do app Android) |
+| `APP_PUBLIC_URL` | `https://estantegil.vercel.app` |
 
-1. No projeto da Vercel, abra a aba **Storage → Create Database → Neon**.
-2. Aceite os termos, escolha o plano gratuito e a região **US East (N. Virginia)**, a mesma em que a Vercel roda a API por padrão.
-3. Conecte o banco ao projeto em todos os ambientes. A Vercel cria `DATABASE_URL` e `DATABASE_URL_UNPOOLED` sozinha.
+A API vê o repasse da Vercel como uma chamada de outra origem, por isso o endereço do site precisa estar em `CORS_ALLOWED_ORIGINS`. As **prévias de pull request** da Vercel têm outro endereço (`…-git-<branch>-….vercel.app`) e recebem erro de CORS, a não ser que você o acrescente à lista, separado por vírgula.
 
-### 3. Variáveis de ambiente
+## Publicar
 
-Em **Settings → Environment Variables**, cadastre:
-
-| Nome | Valor | Para quê |
-| --- | --- | --- |
-| `PORT` | `8081` | Porta em que a API escuta dentro do contêiner |
-| `SPRING_PROFILES_ACTIVE` | `demo` | Cria o acervo e as contas fictícias do README |
-| `CORS_ALLOWED_ORIGINS` | `https://<nome>.vercel.app` | Libera o site a chamar a API |
-| `APP_PUBLIC_URL` | `https://<nome>.vercel.app` | Endereço usado no link de recuperação de senha |
-
-Opcionais: `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` e `ESTANTEGIL_MAIL_FROM` (os mesmos nomes do bloco `api` do `compose.yaml`) para enviar e-mails, e `BOOTSTRAP_STAFF_EMAIL`/`BOOTSTRAP_STAFF_PASSWORD` para uso real com o perfil `default`.
-
-### 4. Publicar e conferir
-
-1. **Deployments → Redeploy** (ou o primeiro **Deploy**). A primeira montagem da API baixa as dependências do Maven e leva alguns minutos.
-2. Abra `https://<nome>.vercel.app` e entre com `equipe@estantegil.test` e a senha `biblioteca-demo-26`.
-3. Daqui em diante, cada merge no `main` publica sozinho. Cada pull request ganha um endereço de prévia.
+Cada merge na `main` publica o site sozinho. Cada pull request ganha uma prévia, mas o login dela só funciona se a API aceitar o endereço da prévia.
 
 ## Bom saber
 
-- **Primeira requisição lenta.** Sem acesso por 5 minutos, a Vercel desliga a API; a próxima requisição espera o Java subir (de 10 a 20 segundos). O Neon também hiberna o banco, mas acorda em menos de um segundo. Antes de uma apresentação, abra o site uma vez.
-- **Beta.** Contêineres e serviços estão em Beta na Vercel.
-- **Prévias de PR** usam outro endereço. Para testá-las, inclua esse endereço em `CORS_ALLOWED_ORIGINS`, separado por vírgula.
-- **App Android.** Gere o APK com `ANDROID_API_URL=https://<nome>.vercel.app` (veja [ANDROID.md](ANDROID.md)) e acrescente `http://localhost` a `CORS_ALLOWED_ORIGINS`.
-- **Se algo falhar**, os registros ficam em **Deployments → (o deploy) → Logs**. Erro de banco na subida quase sempre é o passo 2 incompleto.
+- **Banco do Neon.** Quem configurou a Vercel antes pode ter criado um banco no Neon e as variáveis `DATABASE_URL*` do projeto. Elas deixam de ser usadas, porque quem acessa o banco agora é a API na Altare, e o banco do Neon fica sem dados novos. Pode apagá-lo quando quiser; os dados que estavam lá não migram sozinhos.
+- **Dois provedores.** O site depende da Vercel e a API, da Altare. Se a API estiver parada, o site abre, mas o login e o catálogo dão erro de rede.
+- **App Android.** Gere o APK com `ANDROID_API_URL=https://estantegil-api.go.altare.global` (veja [ANDROID.md](ANDROID.md)), falando direto com a API, sem passar pela Vercel.
+- **Se algo falhar**, os registros do site ficam em **Deployments → (o deploy) → Logs** na Vercel, e os da API, em **Console** do app na Altare.
