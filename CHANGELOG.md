@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+### Adicionado (hospedagem na Altare)
+
+- Workflow que publica as imagens da API e do site no GHCR depois das verificações na `main`.
+- O nginx do site aceita `API_UPSTREAM` e `DNS_RESOLVER`, para falar com a API por qualquer nome (o `compose` continua igual).
+- Guia `docs/ALTARE.md` para subir site, API e banco na Altare com o plano grátis.
+
 ### Adicionado (publicação)
 
 - `vercel.json` com dois serviços na Vercel: o site estático e a API Java em contêiner, no mesmo endereço com HTTPS. Guia em `docs/VERCEL.md`.

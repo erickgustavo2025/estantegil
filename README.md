@@ -173,6 +173,7 @@ Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela 
 - [Contrato de experiência](UX-CONTRACT.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [App Android](docs/ANDROID.md)
+- [Publicar na Altare](docs/ALTARE.md)
 - [Publicar na Vercel](docs/VERCEL.md)
 - [Assets e créditos](docs/ASSETS.md)
 
