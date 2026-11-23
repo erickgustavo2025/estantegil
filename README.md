@@ -150,7 +150,7 @@ A imagem web publicada no GHCR (`v0.1.0-alpha.1`) é anterior à API e só mostr
 
 ### Publicar: site na Vercel, API e banco na Altare
 
-O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java na Altare (`https://estantegil-api.go.altare.global`), com o PostgreSQL gerenciado da Altare. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/ALTARE.md](docs/ALTARE.md).
+O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java no Render (`https://estantegil-api.onrender.com`), com o PostgreSQL do Neon. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/RENDER.md](docs/RENDER.md); [docs/ALTARE.md](docs/ALTARE.md) descreve a hospedagem anterior, na Altare.
 
 ### App Android
 
