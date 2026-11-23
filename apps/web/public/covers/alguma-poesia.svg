@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#efe8dc"/>
+
+<path d="M104 166 H136 L196 304 H44Z" fill="#c9bfae"/>
+<path d="M120 172 V186 M120 198 V216 M120 232 V256 M120 274 V300" stroke="#efe8dc" stroke-width="3"/>
+<path d="M98 252 Q96 230 118 228 Q144 226 146 248 Q148 264 122 266 Q100 268 98 252Z" fill="#6b6a66"/>
+<path d="M108 240 Q118 234 130 238" fill="none" stroke="#8d8b85" stroke-width="2"/>
+<line x1="186" y1="210" x2="186" y2="246" stroke="#5a4a36" stroke-width="3"/><circle cx="186" cy="204" r="14" fill="#7d9a5a"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#2b2b2b" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#2b2b2b">CARLOS DRUMMOND DE ANDRADE</text>
+<text x="120" y="90" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#2b2b2b">ALGUMA</text><text x="120" y="124" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#2b2b2b">POESIA</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#2b2b2b" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>
