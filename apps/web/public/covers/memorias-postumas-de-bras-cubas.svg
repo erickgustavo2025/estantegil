@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#1f1d24"/>
+
+<path d="M74 300 V214 Q74 170 120 170 Q166 170 166 214 V300Z" fill="#2e2b36" stroke="#e2c275" stroke-width="2"/>
+<line x1="96" y1="214" x2="144" y2="214" stroke="#e2c275" stroke-width="1.5"/>
+<line x1="100" y1="226" x2="140" y2="226" stroke="#e2c275" stroke-width="1" stroke-opacity=".6"/>
+<line x1="104" y1="236" x2="136" y2="236" stroke="#e2c275" stroke-width="1" stroke-opacity=".6"/>
+<path d="M150 262 Q192 214 206 172 Q178 206 150 262Z" fill="#e2c275"/>
+<line x1="150" y1="262" x2="186" y2="200" stroke="#1f1d24" stroke-width="1"/>
+<rect x="40" y="300" width="160" height="4" fill="#e2c275" fill-opacity=".5"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#e2c275" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#e2c275">MACHADO DE ASSIS</text>
+<text x="120" y="80" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="bold" fill="#e2c275">MEMÓRIAS</text><text x="120" y="107" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="bold" fill="#e2c275">PÓSTUMAS DE</text><text x="120" y="134" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="bold" fill="#e2c275">BRÁS CUBAS</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#e2c275" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>
