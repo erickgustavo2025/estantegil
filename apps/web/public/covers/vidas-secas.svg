@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#d8892b"/>
+
+<circle cx="120" cy="210" r="44" fill="#f6c95e"/>
+<path d="M0 248 H240 V336 H0Z" fill="#9b5a25"/>
+<path d="M30 262 l18 10 l-6 14 l20 8 M120 256 l-10 16 l14 10 l-8 18 M180 264 l16 8 l-4 16 l18 6" fill="none" stroke="#5a3214" stroke-width="2"/>
+<path d="M172 248 V186 Q172 176 180 176 Q188 176 188 186 V248Z" fill="#3e6b3a"/>
+<path d="M172 214 H160 Q154 214 154 206 V192 Q154 186 160 186 Q166 186 166 192 V204 H172" fill="#3e6b3a"/>
+<path d="M188 222 H198 Q204 222 204 214 V200 Q204 194 198 194 Q192 194 192 200 V212 H188" fill="#3e6b3a"/>
+<path d="M58 176 q8 -6 14 0 q6 -6 14 0" fill="none" stroke="#3a1f0d" stroke-width="2"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#3a1f0d" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#3a1f0d">GRACILIANO RAMOS</text>
+<text x="120" y="92" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-weight="bold" fill="#3a1f0d">VIDAS</text><text x="120" y="129" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-weight="bold" fill="#3a1f0d">SECAS</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#3a1f0d" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

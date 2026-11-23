@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#12263f"/>
+
+<text x="58" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="92" fill="#4fc3d9">{</text>
+<text x="182" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="92" fill="#4fc3d9">}</text>
+<g stroke-linecap="round" stroke-width="5">
+<line x1="92" y1="188" x2="152" y2="188" stroke="#f2b84b"/><line x1="104" y1="204" x2="146" y2="204" stroke="#e8f1f7"/>
+<line x1="104" y1="220" x2="136" y2="220" stroke="#7fd18b"/><line x1="104" y1="236" x2="150" y2="236" stroke="#e8f1f7"/>
+<line x1="92" y1="252" x2="122" y2="252" stroke="#f2b84b"/>
+</g>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#e8f1f7" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#e8f1f7">ROBERT C. MARTIN</text>
+<text x="120" y="92" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#e8f1f7">CÓDIGO</text><text x="120" y="126" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#e8f1f7">LIMPO</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#e8f1f7" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>
