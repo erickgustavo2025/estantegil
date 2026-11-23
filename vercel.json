@@ -27,7 +27,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://estantegil-api.go.altare.global/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://estantegil-api.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
