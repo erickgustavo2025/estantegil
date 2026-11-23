@@ -2,7 +2,9 @@
 
 A Altare roda imagens Docker com endereço HTTPS e oferece PostgreSQL 17 gerenciado. No plano **Always Free** cabem o site, a API e o banco do EstanteGil sem gastar Bolts: apps usam a reserva da equipe (6 GB de memória, 150% de CPU, 10 GB de disco e 4 vagas de app), e o Postgres tem 1 banco de 256 MB de memória e 1 GB de disco.
 
-> **Este projeto usa o site na Vercel e só a API e o banco na Altare**: veja [VERCEL.md](VERCEL.md). Pule o passo 4 (app do site); ele serve a quem quiser tudo na Altare.
+> **Hoje a API roda no Render e o banco no Neon** ([RENDER.md](RENDER.md)): a Altare ficou sem capacidade para novos apps em novembro de 2026. Este guia continua valendo para quem quiser voltar para lá.
+>
+> **Na época, o projeto usava o site na Vercel e só a API e o banco na Altare**: veja [VERCEL.md](VERCEL.md). Pule o passo 4 (app do site); ele serve a quem quiser tudo na Altare.
 
 ```text
 navegador / app Android

@@ -1,23 +1,23 @@
-# Site na Vercel, API e banco na Altare
+# Site na Vercel, API no Render, banco no Neon
 
-O site (arquivos estáticos) fica na Vercel, que dá o endereço `https://<projeto>.vercel.app` e cuida do HTTPS. A API Java e o PostgreSQL ficam na Altare (veja [ALTARE.md](ALTARE.md)). A Vercel repassa as chamadas `/api` para a API, então para o navegador tudo continua num endereço só.
+O site (arquivos estáticos) fica na Vercel, que dá o endereço `https://<projeto>.vercel.app` e cuida do HTTPS. A API Java roda no Render (veja [RENDER.md](RENDER.md)) e o PostgreSQL é o Neon, criado pela própria Vercel em **Storage**. A Vercel repassa as chamadas `/api` para a API, então para o navegador e para o app Android tudo continua num endereço só.
 
 ```text
-navegador ──► https://estantegil.vercel.app
-                 ├─ /api/...  ──(a Vercel repassa)──► https://estantegil-api.go.altare.global ──► Postgres da Altare
-                 └─ o resto   ──► site React (arquivos estáticos)
+navegador / app ──► https://estantegil.vercel.app
+                       ├─ /api/...  ──(a Vercel repassa)──► https://estantegil-api.onrender.com ──► Postgres do Neon
+                       └─ o resto   ──► site React (arquivos estáticos)
 ```
 
 O repasse está no `vercel.json` da raiz:
 
 - **Build:** `npm --prefix apps/web ci` e `npm --prefix apps/web run build`, com saída em `apps/web/dist`. O diretório raiz do projeto na Vercel é a raiz do repositório.
-- **`/api/*`:** vai para `https://estantegil-api.go.altare.global/api/*`. Esse endereço está escrito no arquivo, porque a Vercel não lê variáveis nessa regra. Se o app da API na Altare tiver outro endereço, troque aqui.
+- **`/api/*`:** vai para `https://estantegil-api.onrender.com/api/*`. Esse endereço está escrito no arquivo, porque a Vercel não lê variáveis nessa regra. Se a API mudar de lugar, troque só aqui: o site e o APK seguem juntos.
 - **O resto:** cai no `index.html` (o site é uma aplicação de página única).
 - **Política de segurança (CSP):** continua `connect-src 'self'`, porque o navegador só fala com o próprio endereço da Vercel.
 
 ## O que a API precisa saber
 
-No app da API, na Altare, estas variáveis liberam o site (alterar variáveis reinicia o app):
+No serviço da API, estas variáveis liberam o site (alterar variáveis reinicia o serviço):
 
 | Variável | Valor |
 | --- | --- |
@@ -32,7 +32,7 @@ Cada merge na `main` publica o site sozinho. Cada pull request ganha uma prévia
 
 ## Bom saber
 
-- **Banco do Neon.** Quem configurou a Vercel antes pode ter criado um banco no Neon e as variáveis `DATABASE_URL*` do projeto. Elas deixam de ser usadas, porque quem acessa o banco agora é a API na Altare, e o banco do Neon fica sem dados novos. Pode apagá-lo quando quiser; os dados que estavam lá não migram sozinhos.
-- **Dois provedores.** O site depende da Vercel e a API, da Altare. Se a API estiver parada, o site abre, mas o login e o catálogo dão erro de rede.
-- **App Android.** Gere o APK com `ANDROID_API_URL=https://estantegil-api.go.altare.global` (veja [ANDROID.md](ANDROID.md)), falando direto com a API, sem passar pela Vercel.
-- **Se algo falhar**, os registros do site ficam em **Deployments → (o deploy) → Logs** na Vercel, e os da API, em **Console** do app na Altare.
+- **Banco do Neon.** Em **Storage → estantegildb → .env.local** ficam as strings de conexão. A API usa a `DATABASE_URL_UNPOOLED` (sem o pooler), porque as migrações do Flyway precisam de uma conexão de sessão.
+- **Dois provedores.** O site depende da Vercel e a API, do Render. Se a API estiver parada, o site abre, mas o login e o catálogo dão erro de rede.
+- **App Android.** O APK da CI aponta para `https://estantegil.vercel.app` (veja [ANDROID.md](ANDROID.md)) e passa pelo mesmo repasse do site.
+- **Se algo falhar**, os registros do site ficam em **Deployments → (o deploy) → Logs** na Vercel, e os da API, em **Logs** do serviço no Render.
