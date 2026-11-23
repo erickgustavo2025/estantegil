@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336"><rect width="240" height="336" fill="#203f51"/><rect x="12" y="12" width="216" height="312" rx="1" fill="none" stroke="#e1d8b6" stroke-opacity=".4"/><text x="120" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.1" fill="#e1d8b6">FERNANDO PESSOA</text><text x="120" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="29" font-weight="bold" fill="#e1d8b6">MENSAGEM</text><path d="M37 252 Q78 217 119 252 T201 252 M37 267 Q78 232 119 267 T201 267 M37 282 Q78 247 119 282 T201 282" fill="none" stroke="#e1d8b6" stroke-width="2"/><path d="M120 155 V238 M116 161 L74 222 H116Z M124 161 L168 222 H124Z" fill="#a9bdc5" stroke="#e1d8b6"/><text x="120" y="317" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" letter-spacing="2" fill="#e1d8b6">ESTANTE GIL · CAPA ILUSTRATIVA</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#0d2847"/>
+
+<circle cx="40" cy="150" r="1.2" fill="#f2e3b5"/><circle cx="70" cy="170" r="1.2" fill="#f2e3b5"/><circle cx="190" cy="160" r="1.2" fill="#f2e3b5"/><circle cx="210" cy="186" r="1.2" fill="#f2e3b5"/><circle cx="150" cy="146" r="1.2" fill="#f2e3b5"/>
+<path d="M70 252 H170 L156 272 H84Z" fill="#7a4a2a"/>
+<line x1="120" y1="252" x2="120" y2="176" stroke="#f2e3b5" stroke-width="2"/>
+<line x1="92" y1="252" x2="92" y2="196" stroke="#f2e3b5" stroke-width="1.5"/><line x1="148" y1="252" x2="148" y2="192" stroke="#f2e3b5" stroke-width="1.5"/>
+<path d="M104 184 H136 L132 224 H108Z" fill="#f2e3b5"/><path d="M80 204 H104 L100 236 H84Z" fill="#f2e3b5"/><path d="M136 200 H160 L156 234 H140Z" fill="#f2e3b5"/>
+<path d="M120 196 v16 M113 204 h14" stroke="#c4442f" stroke-width="3"/>
+<path d="M0 276 Q30 266 60 276 T120 276 T180 276 T240 276 V336 H0Z" fill="#1f4f7a"/>
+<path d="M0 294 Q30 284 60 294 T120 294 T180 294 T240 294" fill="none" stroke="#f2e3b5" stroke-width="1" stroke-opacity=".5"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#f2e3b5" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#f2e3b5">FERNANDO PESSOA</text>
+<text x="120" y="96" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#f2e3b5">MENSAGEM</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#f2e3b5" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>
