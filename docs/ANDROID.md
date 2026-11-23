@@ -11,7 +11,7 @@ Cada push e pull request gera um APK de debug no GitHub Actions (job `android`).
 O app precisa de uma API acessível pela rede:
 
 - **Com endereço embutido:** defina a variável de repositório `ANDROID_API_URL` (por exemplo, `https://api.exemplo.com`). Os próximos APKs já saem com ela.
-- **Sem `ANDROID_API_URL`:** o APK da CI já aponta para `https://estantegil-api.go.altare.global`. Só um build local sem `VITE_API_URL` mostra a caixa **Servidor da biblioteca**. Para testar na rede local, suba o `compose` no computador e informe `http://<IP do computador>:8080`.
+- **Sem `ANDROID_API_URL`:** o APK da CI já aponta para `https://estantegil.vercel.app`, que repassa `/api` para a API. Só um build local sem `VITE_API_URL` mostra a caixa **Servidor da biblioteca**. Para testar na rede local, suba o `compose` no computador e informe `http://<IP do computador>:8080`.
 
 A API precisa aceitar a origem do app. No `.env` do servidor, use `CORS_ALLOWED_ORIGINS=http://localhost`.
 
