@@ -254,6 +254,9 @@ test('marcar um exemplar reservado como danificado pede confirmação', async ({
 
   await dialog.getByRole('button', { name: 'Marcar como danificado' }).click();
   api['/admin/books/dom-casmurro/copies'] = { status: 200, body: [broken] };
+  await expect(dialog.getByRole('button', { name: 'Marcar mesmo assim' })).toBeInViewport({
+    ratio: 1,
+  });
   await page.screenshot({ path: test.info().outputPath('exemplar.png') });
   await dialog.getByRole('button', { name: 'Marcar mesmo assim' }).click();
   await expect(dialog.getByRole('status')).toContainText('A reserva foi cancelada');

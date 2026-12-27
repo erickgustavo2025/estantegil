@@ -91,7 +91,11 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
                 {copy.condition === 'GOOD' ? 'Marcar como danificado' : 'Voltar a circular'}
               </button>
               {confirming === copy.id && (
-                <div className="copy-confirm" role="alert">
+                <div
+                  className="copy-confirm"
+                  role="alert"
+                  ref={(box) => box?.scrollIntoView({ block: 'center' })}
+                >
                   <p>
                     Este exemplar está reservado. A reserva passa para outro exemplar livre; se não
                     houver, ela é cancelada e o aluno é avisado.
