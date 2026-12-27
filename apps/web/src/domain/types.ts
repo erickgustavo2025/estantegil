@@ -25,6 +25,8 @@ export type Circulation = {
   expiresAt: string;
   dueAt?: string | null;
 };
+/** Reserva que a biblioteca cancelou porque o exemplar foi retirado de circulação. */
+export type CanceledHold = { id: string; bookId: string; canceledAt: string };
 export type NoticeKind = 'RECOMMENDATION' | 'CARE' | 'GENERAL';
 export type Notice = {
   id: string;
@@ -36,6 +38,8 @@ export type Notice = {
 };
 export type CopyStatus = 'AVAILABLE' | 'RESERVED' | 'BORROWED' | 'DAMAGED';
 export type Copy = { id: string; condition: 'GOOD' | 'DAMAGED'; status: CopyStatus };
+/** O que aconteceu com a reserva do exemplar que mudou de estado, se havia uma. */
+export type ConditionResult = Copy & { reservation: 'MOVED' | 'CANCELED' | null };
 export type NewBook = {
   title: string;
   author: string;

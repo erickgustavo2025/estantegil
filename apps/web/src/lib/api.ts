@@ -1,6 +1,8 @@
 import type {
   Book,
+  CanceledHold,
   Circulation,
+  ConditionResult,
   Copy,
   ImportResult,
   Invite,
@@ -191,6 +193,7 @@ export const api = {
   policy: () => request<Policy>('GET', '/policy'),
   books: () => request<Book[]>('GET', '/books'),
   mine: () => request<Circulation[]>('GET', '/loans/mine'),
+  canceled: () => request<CanceledHold[]>('GET', '/loans/canceled'),
   reserve: (bookId: string) => request<Circulation>('POST', '/reservations', { bookId }),
   cancel: (id: string) => request<void>('DELETE', `/reservations/${id}`),
   holds: () => request<Circulation[]>('GET', '/service/holds'),
@@ -203,7 +206,7 @@ export const api = {
     request<{ id: string; copies: number }>('POST', '/admin/books', book),
   addCopy: (bookId: string) => request<Copy>('POST', `/admin/books/${bookId}/copies`),
   setCondition: (copyId: string, condition: Copy['condition']) =>
-    request<Copy>('POST', `/admin/copies/${copyId}/condition`, { condition }),
+    request<ConditionResult>('POST', `/admin/copies/${copyId}/condition`, { condition }),
   students: (query: string) =>
     request<{ total: number; items: StudentRow[] }>(
       'GET',

@@ -4,8 +4,18 @@ import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 export function ShelfPage() {
-  const { headingRef, personal, books, policy, loading, loadError, refresh, open, navigate } =
-    useLibraryContext();
+  const {
+    headingRef,
+    personal,
+    canceled,
+    books,
+    policy,
+    loading,
+    loadError,
+    refresh,
+    open,
+    navigate,
+  } = useLibraryContext();
   return (
     <>
       <div className="page-heading">
@@ -35,6 +45,23 @@ export function ShelfPage() {
           </button>
         </div>
       )}
+      {canceled.map((hold) => {
+        const book = books.find((b) => b.id === hold.bookId);
+        return (
+          book && (
+            <div className="feedback feedback-wait" role="status" key={hold.id}>
+              <Info size={20} aria-hidden="true" />
+              <span>
+                Sua reserva de {book.title} foi cancelada em {dateLabel(hold.canceledAt)}: o
+                exemplar foi retirado de circulação e não havia outro livre.
+              </span>
+              <button className="text-button" onClick={() => open({ kind: 'book', book })}>
+                Ver o livro
+              </button>
+            </div>
+          )
+        );
+      })}
       <div className="shelf-list">
         {personal.length ? (
           personal.map((record) => {

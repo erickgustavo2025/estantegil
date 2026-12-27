@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { Bell, BookMarked, BookOpen, ClipboardList, Users } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
-import type { Book, Circulation, Person, Policy } from '../domain/types';
+import type { Book, CanceledHold, Circulation, Person, Policy } from '../domain/types';
 import { searchText } from '../lib/format';
 
 type Page = 'catalog' | 'shelf' | 'notices' | 'service' | 'people';
@@ -31,6 +31,7 @@ export function useLibrary(user: Person | null) {
   const [books, setBooks] = useState<Book[]>([]);
   const [policy, setPolicy] = useState<Policy>(fallbackPolicy);
   const [personal, setPersonal] = useState<Circulation[]>([]);
+  const [canceled, setCanceled] = useState<CanceledHold[]>([]);
   const [held, setHeld] = useState<Circulation[]>([]);
   const [borrowed, setBorrowed] = useState<Circulation[]>([]);
   const [found, setFound] = useState<Circulation[]>([]);
@@ -67,7 +68,13 @@ export function useLibrary(user: Person | null) {
         setHeld(holds);
         setBorrowed(loans);
       } else {
-        setPersonal(await api.mine());
+        // O aviso de cancelamento é um extra: se ele falhar, a estante continua valendo.
+        const [mine, canceledHolds] = await Promise.all([
+          api.mine(),
+          api.canceled().catch(() => []),
+        ]);
+        setPersonal(mine);
+        setCanceled(canceledHolds);
       }
       setLoadError('');
     } catch (error) {
@@ -83,6 +90,7 @@ export function useLibrary(user: Person | null) {
     else {
       setBooks([]);
       setPersonal([]);
+      setCanceled([]);
       setHeld([]);
       setBorrowed([]);
       setFound([]);
@@ -216,6 +224,7 @@ export function useLibrary(user: Person | null) {
     searchRef,
     codeRef,
     personal,
+    canceled,
     currentLoan,
     loanBook,
     filteredBooks,
