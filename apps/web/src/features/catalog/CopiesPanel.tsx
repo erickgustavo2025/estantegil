@@ -19,6 +19,8 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
   const [copies, setCopies] = useState<Copy[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState('');
+  const [done, setDone] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -34,6 +36,8 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
+    setConfirming('');
+    setDone('');
     try {
       await action();
       await load();
@@ -44,6 +48,15 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
       setBusy(false);
     }
   }
+
+  const setCondition = (copy: Copy) =>
+    run(async () => {
+      const next = copy.condition === 'GOOD' ? 'DAMAGED' : 'GOOD';
+      const { reservation } = await api.setCondition(copy.id, next);
+      if (reservation === 'MOVED') setDone('A reserva passou para outro exemplar.');
+      if (reservation === 'CANCELED')
+        setDone('A reserva foi cancelada. O aluno verá o aviso em Minha estante.');
+    });
 
   return (
     <section className="copies-panel" aria-labelledby="copies-title">
@@ -59,6 +72,7 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
         </button>
       </div>
       {error && <Feedback message={error} error />}
+      {done && <Feedback message={done} />}
       {copies === null && !error && <p className="subtle-note">Carregando exemplares…</p>}
       {copies && (
         <ul className="copies-list">
@@ -69,14 +83,31 @@ export function CopiesPanel({ bookId, onChange }: { bookId: string; onChange: ()
               <button
                 className="text-button"
                 disabled={busy}
+                aria-expanded={copy.status === 'RESERVED' ? confirming === copy.id : undefined}
                 onClick={() =>
-                  void run(() =>
-                    api.setCondition(copy.id, copy.condition === 'GOOD' ? 'DAMAGED' : 'GOOD'),
-                  )
+                  copy.status === 'RESERVED' ? setConfirming(copy.id) : void setCondition(copy)
                 }
               >
                 {copy.condition === 'GOOD' ? 'Marcar como danificado' : 'Voltar a circular'}
               </button>
+              {confirming === copy.id && (
+                <div className="copy-confirm" role="alert">
+                  <p>
+                    Este exemplar está reservado. A reserva passa para outro exemplar livre; se não
+                    houver, ela é cancelada e o aluno é avisado.
+                  </p>
+                  <button
+                    className="button primary"
+                    disabled={busy}
+                    onClick={() => void setCondition(copy)}
+                  >
+                    Marcar mesmo assim
+                  </button>
+                  <button className="text-button" onClick={() => setConfirming('')}>
+                    Desistir
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

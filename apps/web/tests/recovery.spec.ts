@@ -29,6 +29,7 @@ async function fakeApi(page: Page) {
     '/policy': { status: 200, body: { maxActive: 2, loanDays: 7, holdHours: 24 } },
     '/books': { status: 200, body: [book] },
     '/loans/mine': { status: 200, body: [] },
+    '/loans/canceled': { status: 200, body: [] },
     '/notices': { status: 200, body: [] },
     '/auth/login': { status: 200, body: { token: 'novo', user: marina } },
     '/auth/logout': { status: 204 },
@@ -208,4 +209,53 @@ test('o convite da equipe dá boas-vindas, com e sem conta aberta', async ({ pag
   await page.goto('/?convite=codigo-de-teste');
   await expect(page.getByRole('heading', { name: 'Crie sua senha' })).toBeVisible();
   await expect(page.getByText('A conta de Marina Oliveira está aberta aqui')).toBeVisible();
+});
+
+test('a estante avisa quando a biblioteca cancelou a reserva', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/loans/canceled'] = {
+    status: 200,
+    body: [{ id: 'r9', bookId: book.id, canceledAt: '2026-12-27T12:00:00Z' }],
+  };
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.getByRole('status')).toContainText('Sua reserva de Dom Casmurro foi cancelada');
+  await page.getByRole('button', { name: 'Ver o livro' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Dom Casmurro');
+});
+
+test('marcar um exemplar reservado como danificado pede confirmação', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/me'] = { status: 200, body: { ...marina, role: 'LIBRARIAN' } };
+  api['/service/holds'] = { status: 200, body: [] };
+  api['/service/loans'] = { status: 200, body: [] };
+  const copy = { id: 'dom-casmurro-01', condition: 'GOOD', status: 'RESERVED' };
+  const broken = { ...copy, condition: 'DAMAGED', status: 'DAMAGED' };
+  api['/admin/books/dom-casmurro/copies'] = { status: 200, body: [copy] };
+  api['/admin/copies/dom-casmurro-01/condition'] = {
+    status: 200,
+    body: { ...broken, reservation: 'CANCELED' },
+  };
+  let sent = 0;
+  page.on('request', (request) => {
+    if (request.url().endsWith('/condition')) sent++;
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Acervo' }).first().click();
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Marcar como danificado' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Este exemplar está reservado');
+  await dialog.getByRole('button', { name: 'Desistir' }).click();
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  expect(sent).toBe(0);
+
+  await dialog.getByRole('button', { name: 'Marcar como danificado' }).click();
+  api['/admin/books/dom-casmurro/copies'] = { status: 200, body: [broken] };
+  await page.screenshot({ path: test.info().outputPath('exemplar.png') });
+  await dialog.getByRole('button', { name: 'Marcar mesmo assim' }).click();
+  await expect(dialog.getByRole('status')).toContainText('A reserva foi cancelada');
+  expect(sent).toBe(1);
 });

@@ -2521,6 +2521,23 @@ html.modal-open {
 .copies-list .text-button {
   margin-left: auto;
 }
+.copy-confirm {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--warning-bg);
+}
+.copy-confirm p {
+  flex-basis: 100%;
+}
+.copy-confirm .text-button {
+  margin-left: 0;
+}
 .new-book-form {
   display: grid;
   gap: 14px;
