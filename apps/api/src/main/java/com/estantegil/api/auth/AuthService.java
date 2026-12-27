@@ -240,7 +240,7 @@ public class AuthService {
         String token = randomToken();
         resetTokens.save(new PasswordResetToken(
                 hash(token), account.getId(), now, now.plus(Duration.ofHours(INVITE_HOURS))));
-        String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
+        String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?convite=" + token;
         boolean emailed = false;
         if (mailer.sendsEmail()) {
             try {

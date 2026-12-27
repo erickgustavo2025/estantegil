@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class StaffAdminApiTest extends ApiTestSupport {
     static String token(String link) {
-        return link.substring(link.indexOf("redefinir=") + "redefinir=".length());
+        return link.substring(link.indexOf("?convite=") + "?convite=".length());
     }
 
     @Test

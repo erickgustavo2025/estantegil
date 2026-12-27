@@ -279,7 +279,7 @@ test('a bibliotecária convida a monitoria e desativa uma aluna', async ({ page 
   await page.getByLabel('E-mail').fill('pedro@escola.com');
   await page.getByRole('button', { name: 'Criar acesso e convite' }).click();
   const link = await page.locator('.invite-box code').innerText();
-  expect(link).toContain('?redefinir=');
+  expect(link).toContain('?convite=');
   await expect(page.getByText('Convite pendente')).toBeVisible();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
 
@@ -287,9 +287,10 @@ test('a bibliotecária convida a monitoria e desativa uma aluna', async ({ page 
   await expect(page.getByRole('alert')).toContainText('Esta conta está desativada');
 
   await page.goto(new URL(link).pathname + new URL(link).search);
-  await page.getByLabel('Nova senha', { exact: true }).fill('senha-do-pedro');
+  await expect(page.getByText('BOAS-VINDAS À EQUIPE')).toBeVisible();
+  await page.getByLabel('Senha', { exact: true }).fill('senha-do-pedro');
   await page.getByLabel('Repita a senha').fill('senha-do-pedro');
-  await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  await page.getByRole('button', { name: 'Criar senha' }).click();
   await signIn(page, 'pedro@escola.com', 'senha-do-pedro');
   await expect(page.getByLabel('Código da reserva ou empréstimo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pessoas' })).toHaveCount(0);
