@@ -41,6 +41,9 @@ public class CirculationEntity {
     @Column(name = "closed_at")
     private Instant closedAt;
 
+    @Column(name = "canceled_by_library")
+    private boolean canceledByLibrary;
+
     protected CirculationEntity() {}
 
     public CirculationEntity(
@@ -103,6 +106,20 @@ public class CirculationEntity {
     public void borrow(Instant dueAt) {
         this.state = CirculationState.BORROWED;
         this.dueAt = dueAt;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
+    }
+
+    /** A reserva continua com o mesmo código, em outro exemplar da obra. */
+    public void moveTo(String copyId) {
+        this.copyId = copyId;
+    }
+
+    public void cancelByLibrary(Instant now) {
+        close(CirculationState.CANCELED, now);
+        this.canceledByLibrary = true;
     }
 
     public void close(CirculationState finalState, Instant now) {

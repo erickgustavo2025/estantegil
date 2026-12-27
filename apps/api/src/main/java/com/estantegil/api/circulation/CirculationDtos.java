@@ -21,6 +21,13 @@ public final class CirculationDtos {
         }
     }
 
+    /** Reserva que a biblioteca cancelou porque o exemplar foi retirado de circulação. */
+    public record CanceledHold(UUID id, String bookId, Instant canceledAt) {
+        static CanceledHold of(CirculationEntity c) {
+            return new CanceledHold(c.getId(), c.getBookId(), c.getClosedAt());
+        }
+    }
+
     /** A equipe vê o aluno e o exemplar para conferir a entrega. */
     public record StaffRecord(
             UUID id,

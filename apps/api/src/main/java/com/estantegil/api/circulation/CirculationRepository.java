@@ -46,7 +46,25 @@ public interface CirculationRepository extends JpaRepository<CirculationEntity, 
     @Query("select c from CirculationEntity c where c.copyId in :copies and " + ACTIVE)
     List<CirculationEntity> findActiveByCopies(@Param("copies") Collection<String> copyIds, @Param("now") Instant now);
 
+    /** Reservas que a biblioteca cancelou e que o aluno ainda não refez. */
+    @Query("""
+            select c from CirculationEntity c
+            where c.studentId = :student and c.canceledByLibrary = true and c.closedAt > :since
+              and not exists (
+                select 1 from CirculationEntity n
+                where n.studentId = c.studentId and n.bookId = c.bookId and n.id <> c.id
+                  and n.createdAt >= c.closedAt)
+            order by c.closedAt desc
+            """)
+    List<CirculationEntity> findCanceledByLibrary(@Param("student") UUID studentId, @Param("since") Instant since);
+
     boolean existsByCode(String code);
+
+    /** Reserva aberta do exemplar. Se uma retirada estiver em andamento, espera ela terminar. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CirculationEntity c where c.copyId = :copy"
+            + " and c.state = com.estantegil.api.circulation.CirculationState.RESERVED")
+    Optional<CirculationEntity> lockHoldOfCopy(@Param("copy") String copyId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from CirculationEntity c where c.id = :id")

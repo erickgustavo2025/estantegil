@@ -7,6 +7,8 @@ import com.estantegil.api.catalog.CopyEntity;
 import com.estantegil.api.catalog.CopyRepository;
 import com.estantegil.api.circulation.CirculationEntity;
 import com.estantegil.api.circulation.CirculationRepository;
+import com.estantegil.api.circulation.CirculationService;
+import com.estantegil.api.circulation.CirculationService.HoldOutcome;
 import com.estantegil.api.config.ApiException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -56,6 +58,9 @@ public class CatalogAdminController {
             String recommendation,
             Integer copies) {}
 
+    /** {@code reservation}: se havia reserva no exemplar, diz se ela mudou de exemplar ou foi cancelada. */
+    public record ConditionDto(String id, Condition condition, CopyStatus status, HoldOutcome reservation) {}
+
     public record ConditionRequest(@NotNull Condition condition) {}
 
     public record CreatedBook(String id, int copies) {}
@@ -63,13 +68,19 @@ public class CatalogAdminController {
     private final BookRepository books;
     private final CopyRepository copies;
     private final CirculationRepository circulation;
+    private final CirculationService service;
     private final Clock clock;
 
     CatalogAdminController(
-            BookRepository books, CopyRepository copies, CirculationRepository circulation, Clock clock) {
+            BookRepository books,
+            CopyRepository copies,
+            CirculationRepository circulation,
+            CirculationService service,
+            Clock clock) {
         this.books = books;
         this.copies = copies;
         this.circulation = circulation;
+        this.service = service;
         this.clock = clock;
     }
 
@@ -130,11 +141,10 @@ public class CatalogAdminController {
     /** Marca um exemplar como danificado (sai de circulação) ou recuperado (volta a circular). */
     @PostMapping("/copies/{id}/condition")
     @Transactional
-    CopyDto setCondition(@PathVariable String id, @Valid @RequestBody ConditionRequest request) {
-        CopyEntity copy = copies.findById(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Exemplar não encontrado."));
-        copy.setCondition(request.condition());
-        return describe(List.of(copy)).get(0);
+    ConditionDto setCondition(@PathVariable String id, @Valid @RequestBody ConditionRequest request) {
+        HoldOutcome reservation = service.changeCondition(id, request.condition()).orElse(null);
+        CopyDto copy = describe(List.of(copies.findById(id).orElseThrow())).get(0);
+        return new ConditionDto(copy.id(), copy.condition(), copy.status(), reservation);
     }
 
     private List<CopyDto> describe(List<CopyEntity> list) {

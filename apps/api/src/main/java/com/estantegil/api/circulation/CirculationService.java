@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -169,6 +170,48 @@ public class CirculationService {
             copies.findById(record.getCopyId()).orElseThrow().setCondition(Condition.DAMAGED);
         }
         return record;
+    }
+
+    /** O que aconteceu com a reserva do exemplar que saiu de circulação. */
+    public enum HoldOutcome {
+        MOVED,
+        CANCELED
+    }
+
+    /**
+     * Muda o estado de um exemplar. Se ele estava reservado e foi danificado, a reserva passa para
+     * outro exemplar livre da mesma obra; sem outro, é cancelada e o aluno vê o aviso na estante.
+     */
+    @Transactional
+    public Optional<HoldOutcome> changeCondition(String copyId, Condition condition) {
+        Instant now = clock.instant();
+        String bookId = copies.bookIdOf(copyId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Exemplar não encontrado."));
+        // Mesma ordem de travas da reserva: primeiro as vencidas, depois os exemplares.
+        records.expireHolds(now);
+        List<CopyEntity> all = copies.lockCopies(bookId);
+        CopyEntity copy = all.stream().filter(c -> c.getId().equals(copyId)).findFirst().orElseThrow();
+        copy.setCondition(condition);
+        if (condition == Condition.GOOD) return Optional.empty();
+
+        CirculationEntity hold = records.lockHoldOfCopy(copyId).orElse(null);
+        if (hold == null) return Optional.empty();
+        Set<String> taken = records.activeCopyIds(all.stream().map(CopyEntity::getId).toList(), now);
+        Optional<CopyEntity> other = all.stream()
+                .filter(c -> c.getCondition() == Condition.GOOD && !taken.contains(c.getId()))
+                .findFirst();
+        if (other.isPresent()) {
+            hold.moveTo(other.get().getId());
+            return Optional.of(HoldOutcome.MOVED);
+        }
+        hold.cancelByLibrary(now);
+        return Optional.of(HoldOutcome.CANCELED);
+    }
+
+    /** Avisos de reserva cancelada pela biblioteca: ficam uma semana ou até o aluno reservar de novo. */
+    @Transactional(readOnly = true)
+    public List<CirculationEntity> canceledByLibrary(AuthenticatedUser student) {
+        return records.findCanceledByLibrary(student.personId(), clock.instant().minus(Duration.ofDays(7)));
     }
 
     private String newCode() {

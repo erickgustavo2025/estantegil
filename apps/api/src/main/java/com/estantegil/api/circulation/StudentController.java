@@ -1,6 +1,7 @@
 package com.estantegil.api.circulation;
 
 import com.estantegil.api.auth.AuthenticatedUser;
+import com.estantegil.api.circulation.CirculationDtos.CanceledHold;
 import com.estantegil.api.circulation.CirculationDtos.ReserveRequest;
 import com.estantegil.api.circulation.CirculationDtos.StudentRecord;
 import jakarta.validation.Valid;
@@ -29,6 +30,11 @@ public class StudentController {
     @GetMapping("/loans/mine")
     List<StudentRecord> mine(@AuthenticationPrincipal AuthenticatedUser user) {
         return service.mine(user).stream().map(StudentRecord::of).toList();
+    }
+
+    @GetMapping("/loans/canceled")
+    List<CanceledHold> canceled(@AuthenticationPrincipal AuthenticatedUser user) {
+        return service.canceledByLibrary(user).stream().map(CanceledHold::of).toList();
     }
 
     @PostMapping("/reservations")
