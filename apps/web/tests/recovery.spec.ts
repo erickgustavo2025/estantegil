@@ -136,3 +136,32 @@ test('sessão da equipe encerrada também volta para a entrada', async ({ page }
   await page.getByRole('button', { name: 'Buscar código' }).click();
   await expect(page.getByRole('status')).toContainText('Sua sessão terminou');
 });
+
+test('o comprovante aparece mesmo se a estante não atualizar', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  const record = {
+    id: 'r1',
+    code: 'EG-TESTE123',
+    bookId: book.id,
+    state: 'RESERVED',
+    createdAt: '2026-12-27T12:00:00Z',
+    expiresAt: '2026-12-28T12:00:00Z',
+    dueAt: null,
+  };
+  api['/reservations'] = { status: 201, body: record };
+  api['/loans/mine'] = { status: 500, body: { error: 'Algo deu errado.' } };
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Reserva feita!' })).toBeVisible();
+  await expect(page.locator('.reservation-code')).toHaveText('EG-TESTE123');
+  await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  await expect(page.getByRole('alert')).toContainText('Sua estante pode estar desatualizada');
+  await expect(page.getByRole('button', { name: 'Ver comprovante' })).toBeVisible();
+
+  api['/loans/mine'] = { status: 200, body: [record] };
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ver comprovante' })).toBeVisible();
+});

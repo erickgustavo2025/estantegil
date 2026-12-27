@@ -1,10 +1,11 @@
-import { BookMarked, QrCode, CalendarDays, ArrowRight, Info } from 'lucide-react';
+import { AlertCircle, BookMarked, QrCode, CalendarDays, ArrowRight, Info } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
 import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 export function ShelfPage() {
-  const { headingRef, personal, books, policy, open, navigate } = useLibraryContext();
+  const { headingRef, personal, books, policy, loading, loadError, refresh, open, navigate } =
+    useLibraryContext();
   return (
     <>
       <div className="page-heading">
@@ -25,6 +26,15 @@ export function ShelfPage() {
         </span>
         <small>Até {policy.maxActive} livros por vez</small>
       </div>
+      {loadError && (
+        <div className="feedback feedback-error" role="alert">
+          <AlertCircle size={20} aria-hidden="true" />
+          <span>Sua estante pode estar desatualizada. {loadError}</span>
+          <button className="text-button" disabled={loading} onClick={() => void refresh()}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
       <div className="shelf-list">
         {personal.length ? (
           personal.map((record) => {
@@ -62,6 +72,8 @@ export function ShelfPage() {
               </article>
             );
           })
+        ) : loadError ? null : loading ? (
+          <p role="status">Carregando sua estante…</p>
         ) : (
           <EmptyState
             title="Tem espaço para uma nova história"

@@ -141,11 +141,13 @@ export function useLibrary(user: Person | null) {
   async function makeReservation(book: Book) {
     setBusy(true);
     try {
+      // O comprovante usa a resposta da reserva; a estante se atualiza em seguida, dando certo ou não.
       const record = await api.reserve(book.id);
-      await refresh();
+      setPersonal((current) => [record, ...current.filter((r) => r.id !== record.id)]);
       setFeedback({ message: 'Reserva criada. Confira seu comprovante.' });
       setPage('shelf');
       open({ kind: 'receipt', id: record.id });
+      void refresh();
     } catch (error) {
       setDialogError(messageOf(error));
     } finally {
