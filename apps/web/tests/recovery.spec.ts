@@ -1,0 +1,101 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// Falhas do servidor e da sessão, com a API simulada no navegador.
+const marina = {
+  id: 'p1',
+  name: 'Marina Oliveira',
+  initials: 'MO',
+  detail: '2º ano A',
+  role: 'STUDENT',
+};
+const book = {
+  id: 'dom-casmurro',
+  title: 'Dom Casmurro',
+  author: 'Machado de Assis',
+  category: 'Literatura brasileira',
+  description: 'Bentinho conta a própria história.',
+  year: 1899,
+  pages: 256,
+  cover: null,
+  recommendation: null,
+  available: true,
+};
+type Reply = { status: number; body?: unknown };
+
+/** Responde a API inteira. Mude `api['/rota']` durante o teste para simular a falha. */
+async function fakeApi(page: Page) {
+  const api: Record<string, Reply> = {
+    '/me': { status: 200, body: marina },
+    '/policy': { status: 200, body: { maxActive: 2, loanDays: 7, holdHours: 24 } },
+    '/books': { status: 200, body: [book] },
+    '/loans/mine': { status: 200, body: [] },
+    '/notices': { status: 200, body: [] },
+    '/auth/login': { status: 200, body: { token: 'novo', user: marina } },
+    '/auth/logout': { status: 204 },
+  };
+  await page.route('**/api/**', async (route) => {
+    const { status, body } = api[new URL(route.request().url()).pathname.replace('/api', '')] ?? {
+      status: 404,
+      body: { error: 'Não encontrado.' },
+    };
+    await route.fulfill(status === 204 ? { status } : { status, json: body ?? {} });
+  });
+  return api;
+}
+async function openAccount(page: Page) {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('teste')) {
+      sessionStorage.setItem('teste', '1');
+      sessionStorage.setItem('estantegil.session', 'antigo');
+    }
+  });
+}
+const catalog = (page: Page) => page.getByRole('heading', { name: /Sua próxima história/ });
+const login = (page: Page) => page.getByRole('heading', { name: 'Entrar no EstanteGil' });
+
+test('recarregar com o servidor dormindo não derruba a conta', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/me'] = { status: 502 };
+  await page.goto('/');
+  await expect(page.getByText('Acordando o servidor')).toBeVisible();
+  await expect(login(page)).toHaveCount(0);
+  api['/me'] = { status: 200, body: marina };
+  await expect(catalog(page)).toBeVisible({ timeout: 10_000 });
+});
+
+test('quando o servidor não volta, a pessoa tenta de novo e continua na conta', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/me'] = { status: 502 };
+  await page.goto('/');
+  await expect(page.getByText('Acordando o servidor')).toBeVisible();
+  for (let i = 0; i < 32; i++) await page.clock.runFor(3_000);
+  await expect(page.getByRole('alert')).toContainText('O servidor não respondeu');
+  api['/me'] = { status: 200, body: marina };
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(catalog(page)).toBeVisible();
+});
+
+test('sem internet, a conta fica guardada e dá para trocar', async ({ page }) => {
+  await openAccount(page);
+  await fakeApi(page);
+  await page.route('**/api/me', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('Não foi possível falar com o servidor');
+  await page.getByRole('button', { name: 'Entrar com outra conta' }).click();
+  await expect(login(page)).toBeVisible();
+});
+
+test('a entrada avisa que o servidor está acordando', async ({ page }) => {
+  const api = await fakeApi(page);
+  api['/policy'] = { status: 503 };
+  await page.goto('/');
+  await expect(login(page)).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Acordando o servidor');
+  api['/policy'] = { status: 401, body: { error: 'Entre na sua conta para continuar.' } };
+  await expect(page.getByText('Acordando o servidor')).toHaveCount(0, { timeout: 10_000 });
+});

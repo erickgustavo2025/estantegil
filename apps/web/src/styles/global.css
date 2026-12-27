@@ -124,6 +124,14 @@ textarea {
 .boot {
   padding: calc(32px + var(--safe-top)) 20px 32px;
   color: var(--muted);
+  max-width: 560px;
+  margin: auto;
+}
+.boot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 .header-inner {
   max-width: calc(var(--page-max) + 80px);

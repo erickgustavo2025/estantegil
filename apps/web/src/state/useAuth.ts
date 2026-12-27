@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, hasToken, setToken } from '../lib/api';
 import type { Person } from '../domain/types';
 
@@ -18,19 +18,25 @@ async function attempt<T>(run: () => Promise<T>): Promise<Outcome<{ value: T }>>
 export function useAuth() {
   const [user, setUser] = useState<Person | null>(null);
   const [restoring, setRestoring] = useState(hasToken());
+  const [restoreError, setRestoreError] = useState('');
 
-  useEffect(() => {
-    if (!hasToken()) return;
-    let active = true;
-    api
-      .me()
-      .then((person) => active && setUser(person))
-      .catch(() => setToken(null))
-      .finally(() => active && setRestoring(false));
-    return () => {
-      active = false;
-    };
+  /** Volta para a conta aberta antes de recarregar. Só a recusa do servidor (401) encerra a sessão. */
+  const restore = useCallback(async () => {
+    setRestoreError('');
+    try {
+      setUser(await api.me());
+      setRestoring(false);
+    } catch (error) {
+      if (hasToken())
+        setRestoreError(
+          error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.',
+        );
+      else setRestoring(false);
+    }
   }, []);
+  useEffect(() => {
+    if (hasToken()) void restore();
+  }, [restore]);
 
   async function enter(run: () => Promise<Person>): Promise<Outcome<{ person: Person }>> {
     const result = await attempt(run);
@@ -41,6 +47,14 @@ export function useAuth() {
   return {
     user,
     restoring,
+    restoreError,
+    restore,
+    /** Desiste da conta aberta e mostra o login. */
+    forget() {
+      setToken(null);
+      setRestoreError('');
+      setRestoring(false);
+    },
     signIn: (email: string, password: string) => enter(() => api.login(email, password)),
     signUp: (registration: string, birthDate: string, email: string, password: string) =>
       enter(() => api.register(registration, birthDate, email, password)),

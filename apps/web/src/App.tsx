@@ -23,8 +23,25 @@ export default function App() {
   if (auth.restoring)
     return (
       <div className="boot">
-        <p role="status">Carregando…</p>
-        <ServerNotice />
+        {auth.restoreError ? (
+          <>
+            <Feedback message={auth.restoreError} error />
+            <p>Sua conta continua aberta neste aparelho.</p>
+            <div className="boot-actions">
+              <button className="button primary" onClick={() => void auth.restore()}>
+                Tentar de novo
+              </button>
+              <button className="button secondary" onClick={auth.forget}>
+                Entrar com outra conta
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p role="status">Carregando…</p>
+            <ServerNotice />
+          </>
+        )}
       </div>
     );
   if (!user)
