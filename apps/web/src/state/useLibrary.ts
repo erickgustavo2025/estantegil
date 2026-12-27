@@ -86,6 +86,9 @@ export function useLibrary(user: Person | null) {
       setHeld([]);
       setBorrowed([]);
       setFound([]);
+      setLoadError('');
+      setFeedback(null);
+      close();
     }
   }, [user, refresh]);
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, hasToken, setToken } from '../lib/api';
+import { api, ApiError, hasToken, onSessionEnded, setToken } from '../lib/api';
 import type { Person } from '../domain/types';
 
 type Outcome<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -19,6 +19,16 @@ export function useAuth() {
   const [user, setUser] = useState<Person | null>(null);
   const [restoring, setRestoring] = useState(hasToken());
   const [restoreError, setRestoreError] = useState('');
+  const [ended, setEnded] = useState(false);
+
+  useEffect(
+    () =>
+      onSessionEnded(() => {
+        setUser(null);
+        setEnded(true);
+      }),
+    [],
+  );
 
   /** Volta para a conta aberta antes de recarregar. Só a recusa do servidor (401) encerra a sessão. */
   const restore = useCallback(async () => {
@@ -41,6 +51,7 @@ export function useAuth() {
   async function enter(run: () => Promise<Person>): Promise<Outcome<{ person: Person }>> {
     const result = await attempt(run);
     if (!result.ok) return result;
+    setEnded(false);
     setUser(result.value);
     return { ok: true, person: result.value };
   }
@@ -49,6 +60,8 @@ export function useAuth() {
     restoring,
     restoreError,
     restore,
+    /** A sessão acabou sem a pessoa pedir para sair. */
+    ended,
     /** Desiste da conta aberta e mostra o login. */
     forget() {
       setToken(null);
@@ -76,6 +89,7 @@ export function useAuth() {
     },
     async signOut() {
       // A tela sai na hora; o pedido para revogar a sessão termina em segundo plano.
+      setEnded(false);
       setUser(null);
       await attempt(() => api.logout());
     },

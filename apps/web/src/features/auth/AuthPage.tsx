@@ -152,7 +152,9 @@ export function AuthPage({
   const [firstName, setFirstName] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(
+    auth.ended ? 'Sua sessão terminou. Entre de novo para continuar.' : '',
+  );
   const [server, setServer] = useState(apiBase);
   const [serverError, setServerError] = useState('');
   const [serverSaved, setServerSaved] = useState(apiBase() !== '');

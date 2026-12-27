@@ -45,6 +45,15 @@ export function setToken(next: string | null) {
 }
 export const hasToken = () => token !== null;
 
+let sessionEnded = () => {};
+/** Avisa quando o servidor recusa a sessão aberta: ela venceu ou a conta foi desativada. */
+export function onSessionEnded(listener: () => void) {
+  sessionEnded = listener;
+  return () => {
+    sessionEnded = () => {};
+  };
+}
+
 const SLOW_MS = 4_000;
 const RETRY_MS = 3_000;
 const LIMIT_MS = 90_000;
@@ -117,18 +126,23 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const base = apiBase();
   if (!base && canChooseServer())
     throw new ApiError('Informe o endereço do servidor da biblioteca para continuar.', 0);
+  const sent = token;
   const response = await send(`${base}/api${path}`, {
     method,
     headers: {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(sent ? { Authorization: `Bearer ${sent}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401 && token && !path.startsWith('/auth/')) setToken(null);
+    // Uma resposta atrasada da conta anterior não pode derrubar quem acabou de entrar.
+    if (response.status === 401 && sent && sent === token && !path.startsWith('/auth/')) {
+      setToken(null);
+      sessionEnded();
+    }
     throw new ApiError(
       data?.error ?? 'Algo deu errado. Tente novamente em instantes.',
       response.status,

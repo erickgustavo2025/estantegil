@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, ApiError, hasToken, setToken } from './api';
+import { api, ApiError, hasToken, onSessionEnded, setToken } from './api';
 import { serverStatus, setServerStatus } from './serverStatus';
 
 function reply(status: number, body?: unknown) {
@@ -38,6 +38,26 @@ describe('cliente da API', () => {
       status: 401,
     });
     expect(hasToken()).toBe(false);
+  });
+  it('avisa a tela quando a sessão acaba, mas ignora resposta atrasada da conta anterior', async () => {
+    const ended = vi.fn();
+    const stop = onSessionEnded(ended);
+    setToken('antigo');
+    let answer: (value: unknown) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => new Promise((resolve) => (answer = resolve))),
+    );
+    const late = api.books();
+    setToken('novo');
+    answer({ ok: false, status: 401, json: async () => ({ error: 'Entre na sua conta.' }) });
+    await expect(late).rejects.toMatchObject({ status: 401 });
+    expect(hasToken()).toBe(true);
+    expect(ended).not.toHaveBeenCalled();
+    reply(401, { error: 'Entre na sua conta.' });
+    await expect(api.books()).rejects.toMatchObject({ status: 401 });
+    expect(ended).toHaveBeenCalledOnce();
+    stop();
   });
   it('não apaga o token quando o login falha', async () => {
     setToken('valido');

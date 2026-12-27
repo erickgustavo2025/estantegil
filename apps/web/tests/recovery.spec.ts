@@ -99,3 +99,40 @@ test('a entrada avisa que o servidor está acordando', async ({ page }) => {
   api['/policy'] = { status: 401, body: { error: 'Entre na sua conta para continuar.' } };
   await expect(page.getByText('Acordando o servidor')).toHaveCount(0, { timeout: 10_000 });
 });
+
+test('sessão encerrada no meio do uso volta para a entrada e fecha a janela', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  const ended = { status: 401, body: { error: 'Entre na sua conta para continuar.' } };
+  api['/reservations'] = ended;
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await expect(login(page)).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Sua sessão terminou');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.getByLabel('E-mail').fill('marina@exemplo.com');
+  await page.getByLabel('Senha', { exact: true }).fill('senha-segura-1');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(catalog(page)).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  api['/notices'] = ended;
+  await page.getByRole('button', { name: 'Avisos' }).first().click();
+  await expect(page.getByRole('status')).toContainText('Sua sessão terminou');
+});
+
+test('sessão da equipe encerrada também volta para a entrada', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/me'] = { status: 200, body: { ...marina, role: 'LIBRARIAN' } };
+  api['/service/holds'] = { status: 200, body: [] };
+  api['/service/loans'] = { status: 200, body: [] };
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Atendimento' }).first().click();
+  api['/service/lookup'] = { status: 401, body: { error: 'Entre na sua conta para continuar.' } };
+  await page.getByLabel('Código da reserva ou empréstimo').fill('EG-ABC');
+  await page.getByRole('button', { name: 'Buscar código' }).click();
+  await expect(page.getByRole('status')).toContainText('Sua sessão terminou');
+});
