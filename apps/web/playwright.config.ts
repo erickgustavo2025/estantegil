@@ -42,6 +42,8 @@ export default defineConfig({
           url: 'http://127.0.0.1:8081/actuator/health',
           reuseExistingServer: !process.env.CI,
           timeout: 300_000,
+          // Na CI, o registro da API explica uma queda no meio dos testes.
+          stdout: process.env.CI ? 'pipe' : 'ignore',
         },
       ],
 });
