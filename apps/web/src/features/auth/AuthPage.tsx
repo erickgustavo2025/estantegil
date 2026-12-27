@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import type { Person } from '../../domain/types';
 import { Feedback } from '../../components/ui';
+import { ServerNotice } from '../../components/ServerNotice';
+import { wake } from '../../lib/api';
 import { apiBase, canChooseServer, chooseServer } from '../../lib/server';
 import type { AuthModel } from '../../state/useAuth';
 
@@ -253,6 +255,7 @@ export function AuthPage({
             {view === 'register' && firstName ? `Olá, ${firstName}!` : copy.title}
           </h1>
           <p className="intro">{copy.intro}</p>
+          <ServerNotice onRetry={() => void wake()} />
           {notice && <Feedback message={notice} />}
           {error && <Feedback message={error} error />}
           {canChooseServer() && (

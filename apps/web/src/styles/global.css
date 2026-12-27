@@ -722,6 +722,15 @@ textarea {
   color: var(--danger);
   border-color: #efc3c3;
 }
+.feedback-wait {
+  background: var(--warning-bg);
+  color: #6b4a00;
+  border-color: #ecd9a4;
+}
+.feedback .text-button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
 .empty-state {
   text-align: center;
   padding: 60px 20px;

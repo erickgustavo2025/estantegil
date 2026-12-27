@@ -13,6 +13,7 @@ import type {
   StudentRow,
 } from '../domain/types';
 import { apiBase, canChooseServer } from './server';
+import { setServerStatus } from './serverStatus';
 
 export class ApiError extends Error {
   constructor(
@@ -44,26 +45,86 @@ export function setToken(next: string | null) {
 }
 export const hasToken = () => token !== null;
 
+const SLOW_MS = 4_000;
+const RETRY_MS = 3_000;
+const LIMIT_MS = 90_000;
+/** Respostas de quem está na frente da API quando ela dorme ou reinicia. */
+const asleep = (status: number) => status === 502 || status === 503 || status === 504;
+
+/**
+ * Faz o pedido e avisa a tela quando a resposta demora. A leitura se repete sozinha até o limite.
+ * O que altera dados vai uma vez só, porque o servidor pode ter gravado antes de a resposta se perder.
+ */
+async function send(url: string, init: RequestInit): Promise<Response> {
+  const reading = init.method === 'GET';
+  const deadline = Date.now() + LIMIT_MS;
+  const slow = setTimeout(() => setServerStatus('waking'), SLOW_MS);
+  try {
+    for (;;) {
+      const response = await fetch(
+        url,
+        reading ? { ...init, signal: AbortSignal.timeout(deadline - Date.now()) } : init,
+      );
+      if (!asleep(response.status)) {
+        setServerStatus('ok');
+        return response;
+      }
+      if (!reading) {
+        void wake();
+        throw new ApiError(
+          'O servidor está acordando. Aguarde um instante, confira se deu certo e tente de novo.',
+          response.status,
+        );
+      }
+      if (Date.now() + RETRY_MS >= deadline) {
+        setServerStatus('down');
+        throw new ApiError('O servidor não respondeu. Tente de novo.', response.status);
+      }
+      setServerStatus('waking');
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+    setServerStatus(timedOut ? 'down' : 'ok');
+    throw new ApiError(
+      timedOut
+        ? 'O servidor não respondeu. Tente de novo.'
+        : 'Não foi possível falar com o servidor. Verifique a conexão e tente de novo.',
+      0,
+    );
+  } finally {
+    clearTimeout(slow);
+  }
+}
+
+let waking: Promise<void> | null = null;
+/** Acorda a API antes de a pessoa precisar dela. Qualquer resposta serve, até "entre na sua conta". */
+export function wake() {
+  if (!apiBase() && canChooseServer()) return Promise.resolve();
+  waking ??= send(`${apiBase()}/api/policy`, { method: 'GET' })
+    .then(
+      () => undefined,
+      () => undefined,
+    )
+    .finally(() => {
+      waking = null;
+    });
+  return waking;
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const base = apiBase();
   if (!base && canChooseServer())
     throw new ApiError('Informe o endereço do servidor da biblioteca para continuar.', 0);
-  let response: Response;
-  try {
-    response = await fetch(`${base}/api${path}`, {
-      method,
-      headers: {
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(
-      'Não foi possível falar com o servidor. Verifique a conexão e tente de novo.',
-      0,
-    );
-  }
+  const response = await send(`${base}/api${path}`, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {

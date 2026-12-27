@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError, hasToken, setToken } from './api';
+import { serverStatus, setServerStatus } from './serverStatus';
 
 function reply(status: number, body?: unknown) {
   vi.stubGlobal(
@@ -14,6 +15,8 @@ function reply(status: number, body?: unknown) {
 
 afterEach(() => {
   setToken(null);
+  setServerStatus('ok');
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -61,5 +64,59 @@ describe('cliente da API', () => {
   it('explica falha de rede sem expor detalhes técnicos', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api.books()).rejects.toMatchObject({ status: 0 });
+  });
+  it('espera o servidor acordar e repete a leitura sozinho', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, status: 502 })
+        .mockResolvedValueOnce({ ok: false, status: 503 })
+        .mockResolvedValue({ ok: true, status: 200, json: async () => [] }),
+    );
+    const books = api.books();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(serverStatus()).toBe('waking');
+    await vi.advanceTimersByTimeAsync(6_000);
+    await expect(books).resolves.toEqual([]);
+    expect(serverStatus()).toBe('ok');
+  });
+  it('desiste da leitura depois do limite', async () => {
+    vi.useFakeTimers();
+    reply(502);
+    const failed = expect(api.books()).rejects.toMatchObject({ status: 502 });
+    await vi.advanceTimersByTimeAsync(95_000);
+    await failed;
+    expect(serverStatus()).toBe('down');
+    expect(vi.mocked(fetch).mock.calls.length).toBeLessThanOrEqual(30);
+  });
+  it('não repete o que altera dados', async () => {
+    vi.useFakeTimers();
+    reply(502);
+    await expect(api.reserve('dom-casmurro')).rejects.toMatchObject({ status: 502 });
+    const posts = vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'POST');
+    expect(posts).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(95_000);
+  });
+  it('avisa quando a resposta demora, mesmo sem erro', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(
+          () =>
+            new Promise((resolve) =>
+              setTimeout(() => resolve({ ok: true, status: 200, json: async () => [] }), 9_000),
+            ),
+        ),
+    );
+    const books = api.books();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(serverStatus()).toBe('waking');
+    await vi.advanceTimersByTimeAsync(5_000);
+    await books;
+    expect(serverStatus()).toBe('ok');
   });
 });

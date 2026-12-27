@@ -1,8 +1,11 @@
 import { LogOut, ShieldCheck } from 'lucide-react';
+import { useEffect } from 'react';
+import { hasToken, wake } from './lib/api';
 import { useAuth } from './state/useAuth';
 import { AuthPage } from './features/auth/AuthPage';
 import { LibraryContext, useLibrary } from './state/useLibrary';
 import { Feedback } from './components/ui';
+import { ServerNotice } from './components/ServerNotice';
 import { LibraryDialogs } from './components/LibraryDialogs';
 import { CatalogPage } from './features/catalog/CatalogPage';
 import { ShelfPage } from './features/shelf/ShelfPage';
@@ -14,10 +17,14 @@ export default function App() {
   const model = useLibrary(auth.user);
   const { staff, page, navigate, navItems, feedback, enter } = model;
   const { user } = auth;
+  useEffect(() => {
+    if (!hasToken()) void wake();
+  }, []);
   if (auth.restoring)
     return (
-      <div className="boot" role="status">
-        Carregando…
+      <div className="boot">
+        <p role="status">Carregando…</p>
+        <ServerNotice />
       </div>
     );
   if (!user)
@@ -84,6 +91,7 @@ export default function App() {
         </div>
       </header>
       <main id="main" className="page-wrap">
+        <ServerNotice />
         {feedback && <Feedback {...feedback} />}
         {page === 'catalog' && <CatalogPage />}
         {page === 'shelf' && !staff && <ShelfPage />}
