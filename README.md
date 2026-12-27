@@ -6,6 +6,8 @@
   <p><a href="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml"><img src="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml/badge.svg" alt="Verificações automatizadas" /></a></p>
 </div>
 
+**Português** · [English](README.en.md)
+
 Protótipo acadêmico de uma biblioteca escolar para a ETE Adv. José David Gil Rodrigues. Alunos descobrem livros e acompanham reservas; monitoria e biblioteca organizam retiradas, devoluções e avisos.
 
 > **Prévia com backend real.** O site e o app Android conversam com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas, empréstimos e avisos. Os dados do acervo e das pessoas são fictícios. A API ainda não está hospedada com HTTPS, e o APK ainda não é assinado para distribuição.
