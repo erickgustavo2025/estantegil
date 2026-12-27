@@ -9,7 +9,7 @@
 | GitHub Release | Notas e arquivos prontos para download |
 | GitHub Packages / GHCR | Imagens de container que podem ser baixadas com Docker |
 
-Aplicação privada no GitHub. O Package `ghcr.io/erickgustavo2025/estantegil-web` está publicado, privado e vinculado ao repositório EstanteGil. O workflow deste repositório tem acesso Write ao Package; o uso continua limitado pelas permissões `packages: write` do job e pela disponibilidade do Actions. A API receberá um Package próprio quando existir um backend executável. APKs serão anexos de release, nunca arquivos no histórico Git. Não publicar o frontend privado em npm: ele é uma aplicação, não uma biblioteca reutilizável.
+O repositório é público. O Package `ghcr.io/erickgustavo2025/estantegil-web` continua privado e vinculado ao repositório EstanteGil. O workflow deste repositório tem acesso Write ao Package; o uso continua limitado pelas permissões `packages: write` do job e pela disponibilidade do Actions. A API tem um Package próprio, `ghcr.io/erickgustavo2025/estantegil-api`, também privado; é dele que o Render puxa a imagem. APKs serão anexos de release, nunca arquivos no histórico Git. Não publicar o frontend em npm: ele é uma aplicação, não uma biblioteca reutilizável.
 
 ## Primeira publicação verificada
 

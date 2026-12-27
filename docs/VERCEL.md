@@ -33,6 +33,6 @@ Cada merge na `main` publica o site sozinho. Cada pull request ganha uma prévia
 ## Bom saber
 
 - **Banco do Neon.** Em **Storage → estantegildb → .env.local** ficam as strings de conexão. A API usa a `DATABASE_URL_UNPOOLED` (sem o pooler), porque as migrações do Flyway precisam de uma conexão de sessão.
-- **Dois provedores.** O site depende da Vercel e a API, do Render. Se a API estiver parada, o site abre, mas o login e o catálogo dão erro de rede.
+- **Dois provedores.** O site depende da Vercel e a API, do Render. Se a API estiver dormindo, o site abre, avisa que o servidor está acordando e tenta de novo sozinho.
 - **App Android.** O APK da CI aponta para `https://estantegil.vercel.app` (veja [ANDROID.md](ANDROID.md)) e passa pelo mesmo repasse do site.
 - **Se algo falhar**, os registros do site ficam em **Deployments → (o deploy) → Logs** na Vercel, e os da API, em **Logs** do serviço no Render.

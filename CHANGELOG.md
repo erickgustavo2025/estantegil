@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### Corrigido (acesso e reservas)
+
+- O site avisa quando o servidor está acordando, repete a leitura sozinho e mantém a conta aberta em quedas de rede.
+- Sessão encerrada volta para a entrada com um aviso, fecha janelas abertas e limpa os dados da conta.
+- O comprovante aparece mesmo quando a estante não atualiza.
+- O link de senha abre com outra conta em uso, e o convite da equipe tem link e texto próprios.
+- Exemplar reservado marcado como danificado: a reserva passa para outro exemplar ou é cancelada com aviso ao aluno.
+- Parâmetro ausente e caractere nulo respondem 400, não 500.
+
+### Alterado (dependências)
+
+- Vite, Capacitor e outras ferramentas atualizados por alertas de segurança; Dependabot e `npm audit` na CI.
+
 ### Alterado (hospedagem)
 
 - A Vercel publica só o site e repassa `/api` para a API na Altare; a API deixa de rodar na Vercel. `docs/VERCEL.md` e `docs/ALTARE.md` descrevem o formato.

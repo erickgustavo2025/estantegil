@@ -4,11 +4,18 @@
   <p>A biblioteca da escola, da descoberta à devolução.</p>
   <p><strong>Java · Hibernate · PostgreSQL · React · Android</strong></p>
   <p><a href="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml"><img src="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml/badge.svg" alt="Verificações automatizadas" /></a></p>
+  <p><a href="https://estantegil.vercel.app"><strong>Abrir o site</strong></a></p>
+  <p><img src="docs/images/catalogo.png" alt="Catálogo do EstanteGil no computador, com a escolha da monitoria em destaque" width="820" /></p>
+  <p>
+    <img src="docs/images/estante.png" alt="Minha estante no celular, com um livro reservado e outro emprestado" width="260" />
+    <img src="docs/images/comprovante.png" alt="Comprovante da reserva com QR code e código para a equipe" width="260" />
+  </p>
+  <p><sub>Telas com dados fictícios.</sub></p>
 </div>
 
 Protótipo acadêmico de uma biblioteca escolar para a ETE Adv. José David Gil Rodrigues. Alunos descobrem livros e acompanham reservas; monitoria e biblioteca organizam retiradas, devoluções e avisos.
 
-> **Prévia com backend real.** O site e o app Android conversam com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas, empréstimos e avisos. Os dados do acervo e das pessoas são fictícios. A API ainda não está hospedada com HTTPS, e o APK ainda não é assinado para distribuição.
+> **Prévia com backend real.** O site e o app Android conversam com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas, empréstimos e avisos. Os dados do acervo e das pessoas são fictícios. O site está na Vercel, a API no Render e o banco no Neon, tudo com HTTPS. No plano grátis a API dorme quando ninguém usa: o primeiro acesso pode levar cerca de um minuto, e a tela avisa. O APK ainda não é assinado para distribuição.
 
 ## Uma história, dois lados
 
@@ -29,7 +36,7 @@ O QR code tem alternativa manual. A leitura nunca confirma uma entrega automatic
 | Reserva e comprovante com QR | Funcionam e persistem no PostgreSQL |
 | Leitura do QR pela câmera | Funciona no site (HTTPS ou localhost) e no app |
 | Retirada manual e devolução | Funcionam e persistem; só a equipe confirma |
-| Cancelamento e exemplar danificado | Funcionam e persistem |
+| Cancelamento e exemplar danificado | Funcionam e persistem; a reserva do exemplar danificado passa para outro ou é cancelada com aviso ao aluno |
 | Mural de avisos | Monitoria e bibliotecária publicam; todos leem |
 | Cadastro de livros e exemplares | Só a bibliotecária |
 | Importação de alunos por CSV | Só a bibliotecária; prévia e importação tudo ou nada |
@@ -73,7 +80,7 @@ cd apps/web && npm ci
 npm run dev                 # terminal 2: abra http://localhost:5173
 ```
 
-A primeira subida baixa as imagens e as dependências do Maven e leva alguns minutos. O servidor de desenvolvimento do front encaminha `/api` para a API. Para parar: `Ctrl+C` no terminal 1, ou `scripts/api-dev.sh stop`. O repositório é privado e o clone exige acesso à conta.
+A primeira subida baixa as imagens e as dependências do Maven e leva alguns minutos. O servidor de desenvolvimento do front encaminha `/api` para a API. Para parar: `Ctrl+C` no terminal 1, ou `scripts/api-dev.sh stop`.
 
 ### Dados de teste
 
@@ -123,9 +130,9 @@ npx playwright install chromium
 npm run test:e2e        # sobe a API de demonstração sozinho (precisa de Docker)
 ```
 
-Os testes da API cobrem primeiro acesso, limite de tentativas, sessões, papéis, limite de livros, expiração de reservas, bloqueio de cópias, devolução com danos e corridas concorrentes pela mesma cópia. Os testes de navegador percorrem o fluxo completo contra a API e o banco reais, em desktop e dimensão de Android, e reiniciam os dados a cada teste. A simulação de tela móvel não substitui o teste do APK em aparelho real.
+Os testes da API cobrem primeiro acesso, limite de tentativas, sessões, papéis, limite de livros, expiração de reservas, bloqueio de cópias, devolução com danos e corridas concorrentes pela mesma cópia. Os testes de navegador percorrem o fluxo completo contra a API e o banco reais, em desktop e dimensão de Android, e reiniciam os dados a cada teste. As quedas do servidor e da sessão (`recovery.spec.ts`) usam respostas simuladas. A simulação de tela móvel não substitui o teste do APK em aparelho real.
 
-Para visualizar o build de produção do front: `npm run preview`. As verificações também rodam no GitHub Actions em pushes para `main` e pull requests.
+Para visualizar o build de produção do front: `npm run preview`. As verificações também rodam no GitHub Actions em pushes para `main` e pull requests, e podem ser iniciadas à mão em qualquer branch.
 
 ## Releases e Packages
 
@@ -148,9 +155,9 @@ O site fica em `http://localhost:8080`, e o nginx encaminha `/api` para a API. O
 
 A imagem web publicada no GHCR (`v0.1.0-alpha.1`) é anterior à API e só mostra a prévia antiga. As imagens novas ainda não foram publicadas: isso acontece com a próxima tag de versão.
 
-### Publicar: site na Vercel, API e banco na Altare
+### Publicar: site na Vercel, API no Render e banco no Neon
 
-O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java no Render (`https://estantegil-api.onrender.com`), com o PostgreSQL do Neon. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/RENDER.md](docs/RENDER.md); [docs/ALTARE.md](docs/ALTARE.md) descreve a hospedagem anterior, na Altare.
+O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java no Render (`https://estantegil-api.onrender.com`), com o PostgreSQL do Neon. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/RENDER.md](docs/RENDER.md); [docs/ALTARE.md](docs/ALTARE.md) guarda o guia da hospedagem anterior.
 
 ### App Android
 
@@ -173,8 +180,9 @@ Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela 
 - [Contrato de experiência](UX-CONTRACT.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [App Android](docs/ANDROID.md)
-- [Publicar na Altare](docs/ALTARE.md)
-- [Publicar na Vercel](docs/VERCEL.md)
+- [Site na Vercel](docs/VERCEL.md)
+- [API no Render](docs/RENDER.md)
+- [Hospedagem anterior, na Altare](docs/ALTARE.md)
 - [Assets e créditos](docs/ASSETS.md)
 
 ## Próxima etapa
