@@ -1,6 +1,7 @@
 import { LogOut, ShieldCheck } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { hasToken, wake } from './lib/api';
+import { takePasswordLink } from './lib/passwordLink';
 import { useAuth } from './state/useAuth';
 import { AuthPage } from './features/auth/AuthPage';
 import { LibraryContext, useLibrary } from './state/useLibrary';
@@ -12,7 +13,11 @@ import { ShelfPage } from './features/shelf/ShelfPage';
 import { ServicePage } from './features/service/ServicePage';
 import { NoticesPage } from './features/notices/NoticesPage';
 import { PeoplePage } from './features/people/PeoplePage';
+// Fora do componente: o código sai da barra de endereço uma vez só, com ou sem conta aberta.
+const openedLink = takePasswordLink();
+
 export default function App() {
+  const [link, setLink] = useState(openedLink);
   const auth = useAuth();
   const model = useLibrary(auth.user);
   const { staff, page, navigate, navItems, feedback, enter } = model;
@@ -44,13 +49,18 @@ export default function App() {
         )}
       </div>
     );
-  if (!user)
+  if (!user || link)
     return (
       <>
         <a className="skip-link" href="#main">
           Ir para o conteúdo
         </a>
-        <AuthPage auth={auth} onEnter={(person) => enter(person.role)} />
+        <AuthPage
+          auth={auth}
+          link={link}
+          onLeaveLink={() => setLink(null)}
+          onEnter={(person) => enter(person.role)}
+        />
       </>
     );
   return (

@@ -165,3 +165,47 @@ test('o comprovante aparece mesmo se a estante não atualizar', async ({ page })
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ver comprovante' })).toBeVisible();
 });
+
+async function savePassword(page: Page, label: string, button: string) {
+  await page.getByLabel(label, { exact: true }).fill('nova-senha-44');
+  await page.getByLabel('Repita a senha').fill('nova-senha-44');
+  await page.getByRole('button', { name: button }).click();
+}
+
+test('o link de senha abre mesmo com outra conta aberta', async ({ page }) => {
+  await openAccount(page);
+  const api = await fakeApi(page);
+  api['/auth/reset-with-token'] = { status: 204 };
+  await page.goto('/?redefinir=codigo-de-teste');
+  await expect(page.getByRole('heading', { name: 'Escolha sua nova senha' })).toBeVisible();
+  await expect(page.getByText('A conta de Marina Oliveira está aberta aqui')).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await savePassword(page, 'Nova senha', 'Salvar nova senha');
+  await expect(login(page)).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Senha atualizada');
+  await page.reload();
+  await expect(login(page)).toBeVisible();
+});
+
+test('quem desiste do link volta para a conta aberta', async ({ page }) => {
+  await openAccount(page);
+  await fakeApi(page);
+  await page.goto('/?redefinir=codigo-de-teste');
+  await page.getByRole('button', { name: 'Voltar para a conta aberta' }).click();
+  await expect(catalog(page)).toBeVisible();
+});
+
+test('o convite da equipe dá boas-vindas, com e sem conta aberta', async ({ page }) => {
+  const api = await fakeApi(page);
+  api['/auth/reset-with-token'] = { status: 204 };
+  await page.goto('/?convite=codigo-de-teste');
+  await expect(page.getByText('BOAS-VINDAS À EQUIPE')).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await savePassword(page, 'Senha', 'Criar senha');
+  await expect(page.getByRole('status')).toContainText('Senha criada');
+
+  await openAccount(page);
+  await page.goto('/?convite=codigo-de-teste');
+  await expect(page.getByRole('heading', { name: 'Crie sua senha' })).toBeVisible();
+  await expect(page.getByText('A conta de Marina Oliveira está aberta aqui')).toBeVisible();
+});

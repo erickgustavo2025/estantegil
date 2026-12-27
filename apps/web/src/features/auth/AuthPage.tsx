@@ -14,9 +14,11 @@ import { Feedback } from '../../components/ui';
 import { ServerNotice } from '../../components/ServerNotice';
 import { wake } from '../../lib/api';
 import { apiBase, canChooseServer, chooseServer } from '../../lib/server';
+import type { PasswordLink } from '../../lib/passwordLink';
 import type { AuthModel } from '../../state/useAuth';
 
-type View = 'login' | 'first-access' | 'register' | 'recover' | 'recover-identity' | 'reset-token';
+type View =
+  'login' | 'first-access' | 'register' | 'recover' | 'recover-identity' | 'reset-token' | 'invite';
 
 const titles: Record<View, { eyebrow: string; title: string; intro: string }> = {
   login: {
@@ -49,6 +51,11 @@ const titles: Record<View, { eyebrow: string; title: string; intro: string }> = 
     eyebrow: 'NOVA SENHA',
     title: 'Escolha sua nova senha',
     intro: 'Depois de salvar, entre com a nova senha. As sessões abertas serão encerradas.',
+  },
+  invite: {
+    eyebrow: 'BOAS-VINDAS À EQUIPE',
+    title: 'Crie sua senha',
+    intro: 'Seu acesso à biblioteca está pronto. Escolha uma senha e entre com o seu e-mail.',
   },
 };
 
@@ -138,12 +145,16 @@ function PasswordField({
 
 export function AuthPage({
   auth,
+  link,
+  onLeaveLink,
   onEnter,
 }: {
   auth: AuthModel;
+  link: PasswordLink | null;
+  onLeaveLink: () => void;
   onEnter: (person: Person) => void;
 }) {
-  const [view, setView] = useState<View>('login');
+  const [view, setView] = useState<View>(link ? (link.invite ? 'invite' : 'reset-token') : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -159,17 +170,6 @@ export function AuthPage({
   const [serverError, setServerError] = useState('');
   const [serverSaved, setServerSaved] = useState(apiBase() !== '');
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // Link do e-mail de recuperação: /?redefinir=<token>. O token sai da barra de endereço na hora.
-  const [resetToken] = useState(
-    () => new URLSearchParams(window.location.search).get('redefinir') ?? '',
-  );
-
-  useEffect(() => {
-    if (!resetToken) return;
-    setView('reset-token');
-    window.history.replaceState(null, '', window.location.pathname);
-  }, [resetToken]);
-
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
   }, [view]);
@@ -217,11 +217,15 @@ export function AuthPage({
           setError('');
           setNotice(result.message);
         } else fail(result.error);
-      } else if (view === 'reset-token') {
+      } else if (link && (view === 'reset-token' || view === 'invite')) {
         if (!passwordsMatch()) return;
-        const result = await auth.resetWithToken(resetToken, password);
-        if (result.ok) go('login', 'Senha atualizada. Entre com a nova senha.');
-        else fail(result.error);
+        const result = await auth.resetWithToken(link.token, password);
+        if (result.ok) {
+          const done = view === 'invite' ? 'Senha criada. Entre' : 'Senha atualizada. Entre';
+          go('login', `${done} com ela para continuar.`);
+          if (auth.user) void auth.signOut();
+          onLeaveLink();
+        } else fail(result.error);
       } else {
         if (!passwordsMatch()) return;
         const result = await auth.recover(registration, birthDate, password);
@@ -235,7 +239,8 @@ export function AuthPage({
 
   const copy = titles[view];
   const identity = view === 'first-access' || view === 'recover-identity';
-  const choosing = view === 'register' || view === 'recover-identity' || view === 'reset-token';
+  const fromLink = view === 'reset-token' || view === 'invite';
+  const choosing = view === 'register' || view === 'recover-identity' || fromLink;
   return (
     <main id="main" className="auth-layout">
       <section className="auth-hero" aria-hidden="true">
@@ -258,6 +263,12 @@ export function AuthPage({
           </h1>
           <p className="intro">{copy.intro}</p>
           <ServerNotice onRetry={() => void wake()} />
+          {fromLink && auth.user && (
+            <p className="subtle-note">
+              A conta de {auth.user.name} está aberta aqui. Ao salvar a senha, ela sai deste
+              aparelho.
+            </p>
+          )}
           {notice && <Feedback message={notice} />}
           {error && <Feedback message={error} error />}
           {canChooseServer() && (
@@ -328,7 +339,7 @@ export function AuthPage({
             {(view === 'login' || choosing) && (
               <PasswordField
                 id="password"
-                label={view === 'login' || view === 'register' ? 'Senha' : 'Nova senha'}
+                label={['login', 'register', 'invite'].includes(view) ? 'Senha' : 'Nova senha'}
                 autoComplete={view === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={setPassword}
@@ -369,10 +380,10 @@ export function AuthPage({
                   Enviar link
                 </>
               )}
-              {(view === 'recover-identity' || view === 'reset-token') && (
+              {(view === 'recover-identity' || fromLink) && (
                 <>
                   <KeyRound size={18} aria-hidden="true" />
-                  Salvar nova senha
+                  {view === 'invite' ? 'Criar senha' : 'Salvar nova senha'}
                 </>
               )}
             </button>
@@ -389,9 +400,15 @@ export function AuthPage({
               </>
             ) : (
               <>
-                <button className="text-button" onClick={() => go('login')}>
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    go('login');
+                    onLeaveLink();
+                  }}
+                >
                   <ArrowLeft size={16} aria-hidden="true" />
-                  Voltar para o login
+                  {fromLink && auth.user ? 'Voltar para a conta aberta' : 'Voltar para o login'}
                 </button>
                 {view === 'recover' && (
                   <button className="text-button" onClick={() => go('recover-identity')}>
