@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -99,6 +100,9 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
+      # Só o que vai para quem usa o site reprova; as ferramentas de desenvolvimento aparecem no registro.
+      - run: npm audit --omit=dev
+      - run: npm audit || true
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
