@@ -180,3 +180,5 @@ Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela 
 ## Próxima etapa
 
 Assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.
+
+[Trello público](https://trello.com/b/5vgjkoRp)
