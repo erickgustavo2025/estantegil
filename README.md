@@ -6,6 +6,8 @@
   <p><a href="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml"><img src="https://github.com/erickgustavo2025/estantegil/actions/workflows/ci.yml/badge.svg" alt="Verificações automatizadas" /></a></p>
 </div>
 
+**Português** · [English](README.en.md)
+
 Protótipo acadêmico de uma biblioteca escolar para a ETE Adv. José David Gil Rodrigues. Alunos descobrem livros e acompanham reservas; monitoria e biblioteca organizam retiradas, devoluções e avisos.
 
 > **Prévia com backend real.** O site e o app Android conversam com uma API Java (Spring, Hibernate e PostgreSQL) que guarda contas, sessões, acervo, reservas, empréstimos e avisos. Os dados do acervo e das pessoas são fictícios. A API ainda não está hospedada com HTTPS, e o APK ainda não é assinado para distribuição.
@@ -148,9 +150,9 @@ O site fica em `http://localhost:8080`, e o nginx encaminha `/api` para a API. O
 
 A imagem web publicada no GHCR (`v0.1.0-alpha.1`) é anterior à API e só mostra a prévia antiga. As imagens novas ainda não foram publicadas: isso acontece com a próxima tag de versão.
 
-### Publicar na Vercel
+### Publicar: site na Vercel, API e banco na Altare
 
-O `vercel.json` publica o site e a API Java no mesmo endereço com HTTPS, com o PostgreSQL no Neon. O passo a passo, feito só pelo navegador, está em [docs/VERCEL.md](docs/VERCEL.md).
+O site fica na Vercel (`https://estantegil.vercel.app`), que repassa `/api` para a API Java no Render (`https://estantegil-api.onrender.com`), com o PostgreSQL do Neon. Veja [docs/VERCEL.md](docs/VERCEL.md) e [docs/RENDER.md](docs/RENDER.md); [docs/ALTARE.md](docs/ALTARE.md) descreve a hospedagem anterior, na Altare.
 
 ### App Android
 
@@ -173,9 +175,12 @@ Veja [docs/ANDROID.md](docs/ANDROID.md): como baixar o APK de teste gerado pela 
 - [Contrato de experiência](UX-CONTRACT.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [App Android](docs/ANDROID.md)
+- [Publicar na Altare](docs/ALTARE.md)
 - [Publicar na Vercel](docs/VERCEL.md)
 - [Assets e créditos](docs/ASSETS.md)
 
 ## Próxima etapa
 
-Publicar na Vercel seguindo [docs/VERCEL.md](docs/VERCEL.md), assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.
+Assinar o APK de release com uma keystore de vocês e testá-lo num aparelho real. Depois: confirmar as regras de empréstimo com a escola, guardar a sessão do app em armazenamento seguro, renovação e fila de espera.
+
+[Trello público](https://trello.com/b/5vgjkoRp)

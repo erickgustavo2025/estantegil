@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#2f3437"/>
+
+<rect x="62" y="132" width="116" height="92" fill="#4a5256" stroke="#e6e1d3" stroke-width="2"/>
+<line x1="120" y1="132" x2="120" y2="224" stroke="#e6e1d3" stroke-width="2"/><line x1="62" y1="178" x2="178" y2="178" stroke="#e6e1d3" stroke-width="2"/>
+<g stroke="#e6e1d3" stroke-width="2" stroke-linecap="round">
+<path d="M104 262 l-22 -10 M104 274 l-26 2 M104 286 l-22 12 M136 262 l22 -10 M136 274 l26 2 M136 286 l22 12"/>
+<path d="M112 244 l-8 -14 M128 244 l8 -14"/>
+</g>
+<ellipse cx="120" cy="276" rx="20" ry="30" fill="#14181a" stroke="#e6e1d3" stroke-width="1.5"/>
+<line x1="120" y1="252" x2="120" y2="304" stroke="#e6e1d3" stroke-width="1"/>
+<path d="M102 270 h36 M104 284 h32" stroke="#e6e1d3" stroke-width="1" stroke-opacity=".6"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#e6e1d3" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#e6e1d3">FRANZ KAFKA</text>
+<text x="120" y="106" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="bold" fill="#e6e1d3">A METAMORFOSE</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#e6e1d3" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

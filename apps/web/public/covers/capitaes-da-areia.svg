@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#234e70"/>
+
+<circle cx="70" cy="214" r="22" fill="#f08a4b"/>
+<path d="M0 232 H240 V256 H0Z" fill="#2f6f95"/>
+<path d="M0 256 Q80 240 160 256 T240 252 V336 H0Z" fill="#e3b968"/>
+<path d="M136 230 H204 L194 244 H146Z" fill="#7a4a2a"/>
+<path d="M170 230 V176 L204 224Z" fill="#fbe2b4"/><path d="M168 230 V184 L144 226Z" fill="#f3c98a"/>
+<path d="M18 232 V214 H30 V232 M34 232 V206 H44 V232 M48 232 V218 H58 V232" fill="#173a54"/>
+<g stroke="#9b6b2e" stroke-width="2"><line x1="40" y1="276" x2="40" y2="300"/><line x1="56" y1="270" x2="56" y2="300"/><line x1="72" y1="274" x2="72" y2="300"/></g>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#fbe2b4" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#fbe2b4">JORGE AMADO</text>
+<text x="120" y="84" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="bold" fill="#fbe2b4">CAPITÃES</text><text x="120" y="115" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="bold" fill="#fbe2b4">DA AREIA</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#fbe2b4" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

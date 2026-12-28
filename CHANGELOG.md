@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### Alterado (hospedagem)
+
+- A Vercel publica só o site e repassa `/api` para a API na Altare; a API deixa de rodar na Vercel. `docs/VERCEL.md` e `docs/ALTARE.md` descrevem o formato.
+
+### Adicionado (hospedagem na Altare)
+
+- Workflow que publica as imagens da API e do site no GHCR depois das verificações na `main`.
+- O nginx do site aceita `API_UPSTREAM` e `DNS_RESOLVER`, para falar com a API por qualquer nome (o `compose` continua igual).
+- Guia `docs/ALTARE.md` para subir site, API e banco na Altare com o plano grátis.
+
 ### Adicionado (publicação)
 
 - Página `/baixar` no site, com o APK do app Android e o passo a passo de instalação, e o link "Baixar o app Android" na tela de entrada. Atualização do arquivo com `scripts/update-apk.sh`.

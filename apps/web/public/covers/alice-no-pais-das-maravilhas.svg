@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#f2d4e1"/>
+
+<circle cx="120" cy="232" r="44" fill="#fff6ea" stroke="#4b2457" stroke-width="4"/>
+<circle cx="120" cy="182" r="7" fill="none" stroke="#4b2457" stroke-width="3"/>
+<g stroke="#4b2457" stroke-width="2">
+<line x1="120" y1="196" x2="120" y2="203"/><line x1="120" y1="261" x2="120" y2="268"/><line x1="84" y1="232" x2="91" y2="232"/><line x1="149" y1="232" x2="156" y2="232"/>
+</g>
+<line x1="120" y1="232" x2="120" y2="206" stroke="#c2345b" stroke-width="3" stroke-linecap="round"/>
+<line x1="120" y1="232" x2="138" y2="244" stroke="#4b2457" stroke-width="3" stroke-linecap="round"/>
+<path d="M44 286 c-8 -10 4 -18 8 -8 c4 -10 16 -2 8 8 l-8 9z" fill="#c2345b"/>
+<path d="M188 284 l9 -12 l9 12 l-9 12z" fill="#c2345b"/>
+<path d="M58 188 q12 -16 24 0" fill="none" stroke="#4b2457" stroke-width="1.5" stroke-dasharray="2 3"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#4b2457" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#4b2457">LEWIS CARROLL</text>
+<text x="120" y="82" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="bold" fill="#4b2457">ALICE NO PAÍS</text><text x="120" y="107" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="bold" fill="#4b2457">DAS MARAVILHAS</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#4b2457" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

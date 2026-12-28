@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#10403b"/>
+
+<rect x="46" y="168" width="148" height="100" rx="8" fill="#0a2724" stroke="#e9f3ec" stroke-width="2"/>
+<line x1="46" y1="184" x2="194" y2="184" stroke="#e9f3ec" stroke-width="1.5"/>
+<circle cx="58" cy="176" r="3" fill="#e46b55"/><circle cx="68" cy="176" r="3" fill="#f2b84b"/><circle cx="78" cy="176" r="3" fill="#7fd18b"/>
+<text x="62" y="214" font-family="monospace" font-size="18" fill="#7fd18b">&gt;_</text>
+<line x1="62" y1="232" x2="132" y2="232" stroke="#e9f3ec" stroke-width="3" stroke-opacity=".6"/>
+<line x1="62" y1="246" x2="110" y2="246" stroke="#e9f3ec" stroke-width="3" stroke-opacity=".6"/>
+<g transform="rotate(-35 170 272)">
+<rect x="160" y="250" width="12" height="54" rx="4" fill="#f2b84b"/>
+<path d="M154 250 a18 18 0 1 1 24 0 l-6 -10 h-12z" fill="#f2b84b"/>
+</g>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#e9f3ec" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#e9f3ec">ANDREW HUNT E DAVID THOMAS</text>
+<text x="120" y="82" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="bold" fill="#e9f3ec">O PROGRAMADOR</text><text x="120" y="107" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="bold" fill="#e9f3ec">PRAGMÁTICO</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#e9f3ec" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

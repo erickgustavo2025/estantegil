@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#2f5a3a"/>
+
+<path d="M60 230 L132 140 L204 230Z" fill="#5c6b70"/><path d="M116 160 L132 140 L148 160 L140 156 L132 164 L124 156Z" fill="#f3e6c0"/>
+<path d="M150 166 q8 -10 16 -2" fill="none" stroke="#c4442f" stroke-width="2"/>
+<path d="M0 252 Q120 186 240 252 V336 H0Z" fill="#6c9a4f"/>
+<circle cx="120" cy="262" r="30" fill="#2f7a3d"/><circle cx="120" cy="262" r="24" fill="#3e9150"/>
+<circle cx="120" cy="262" r="5" fill="#e3b44a"/>
+<path d="M90 292 H150" stroke="#7a5a2f" stroke-width="4"/>
+<circle cx="64" cy="246" r="9" fill="#4f7d3d"/><circle cx="180" cy="242" r="11" fill="#4f7d3d"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#f3e6c0" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#f3e6c0">J. R. R. TOLKIEN</text>
+<text x="120" y="92" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="bold" fill="#f3e6c0">O HOBBIT</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#f3e6c0" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

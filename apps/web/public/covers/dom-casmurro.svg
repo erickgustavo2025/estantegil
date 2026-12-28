@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336"><rect width="240" height="336" fill="#23483e"/><rect x="12" y="12" width="216" height="312" rx="1" fill="none" stroke="#e9e8bc" stroke-opacity=".4"/><text x="120" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.1" fill="#e9e8bc">MACHADO DE ASSIS</text><text x="120" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="29" font-weight="bold" fill="#e9e8bc">DOM</text><text x="120" y="128" text-anchor="middle" font-family="Georgia, serif" font-size="29" font-weight="bold" fill="#e9e8bc">CASMURRO</text><path d="M0 225 Q60 160 120 225 T240 225 V336 H0Z" fill="#b2b88a"/><path d="M0 249 Q60 184 120 249 T240 249" fill="none" stroke="#e9e8bc" stroke-width="2"/><circle cx="120" cy="201" r="31" fill="none" stroke="#e9e8bc" stroke-width="2"/><text x="120" y="317" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" letter-spacing="2" fill="#e9e8bc">ESTANTE GIL · CAPA ILUSTRATIVA</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">
+<rect width="240" height="336" fill="#23483e"/>
+
+<path d="M0 236 Q60 206 120 236 T240 236 V336 H0Z" fill="#2f6b5c"/>
+<path d="M0 262 Q60 232 120 262 T240 262 V336 H0Z" fill="#b2b88a"/>
+<path d="M0 286 Q60 258 120 286 T240 286" fill="none" stroke="#ece9c4" stroke-width="1.5" stroke-opacity=".7"/>
+<path d="M58 192 Q86 168 114 192 Q86 214 58 192Z" fill="none" stroke="#ece9c4" stroke-width="2"/>
+<path d="M126 192 Q154 168 182 192 Q154 214 126 192Z" fill="none" stroke="#ece9c4" stroke-width="2"/>
+<circle cx="86" cy="192" r="8" fill="#ece9c4"/><circle cx="154" cy="192" r="8" fill="#ece9c4"/>
+<circle cx="86" cy="192" r="3.5" fill="#23483e"/><circle cx="154" cy="192" r="3.5" fill="#23483e"/>
+<rect x="12" y="12" width="216" height="312" fill="none" stroke="#ece9c4" stroke-opacity=".45"/>
+<text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="1.2" fill="#ece9c4">MACHADO DE ASSIS</text>
+<text x="120" y="86" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="bold" fill="#ece9c4">DOM</text><text x="120" y="121" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="bold" fill="#ece9c4">CASMURRO</text>
+<text x="120" y="317" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" letter-spacing="2" fill="#ece9c4" fill-opacity=".85">ESTANTE GIL · CAPA ILUSTRATIVA</text>
+</svg>

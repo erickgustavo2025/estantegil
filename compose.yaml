@@ -59,6 +59,10 @@ services:
   web:
     <<: *hardening
     image: estantegil-web:dev
+    # O nginx gera a configuração a partir do modelo ao iniciar, então precisa escrever em conf.d.
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:uid=101,gid=101,mode=0755
     build:
       context: .
       dockerfile: apps/web/Dockerfile

@@ -16,7 +16,11 @@ LABEL org.opencontainers.image.title="EstanteGil Web" \
       org.opencontainers.image.source="https://github.com/erickgustavo2025/estantegil" \
       org.opencontainers.image.version="$VERSION" \
       org.opencontainers.image.revision="$VCS_REF"
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# Modelo: o entrypoint da imagem gera /etc/nginx/conf.d/default.conf trocando as variáveis abaixo.
+# Compose: o serviço "api" e o DNS interno do Docker. Altare: veja docs/ALTARE.md.
+ENV API_UPSTREAM=http://api:8081 \
+    DNS_RESOLVER=127.0.0.11
+COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY apps/web/security-headers.inc /etc/nginx/security-headers.inc
 COPY --from=build /app/dist/ /usr/share/nginx/html/
 EXPOSE 8080
