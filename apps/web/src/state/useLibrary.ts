@@ -10,6 +10,7 @@ import {
 import { Bell, BookMarked, BookOpen, ClipboardList, Users } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import type { Book, Circulation, Person, Policy } from '../domain/types';
+import { firstLoan } from '../lib/loans';
 import { searchText } from '../lib/format';
 
 type Page = 'catalog' | 'shelf' | 'notices' | 'service' | 'people';
@@ -55,32 +56,46 @@ export function useLibrary(user: Person | null) {
     headingRef.current?.focus({ preventScroll: true });
   }, [page]);
 
+  const [lastRefresh, setLastRefresh] = useState<string>();
+  const pending = useRef<Person | null>(null);
   const refresh = useCallback(async () => {
-    if (!user) return;
+    if (!user || pending.current === user) return;
+    pending.current = user;
     setLoading(true);
     try {
       const [nextBooks, nextPolicy] = await Promise.all([api.books(), api.policy()]);
+      if (pending.current !== user) return;
       setBooks(nextBooks);
       setPolicy(nextPolicy);
       if (user.role !== 'STUDENT') {
         const [holds, loans] = await Promise.all([api.holds(), api.loans()]);
-        setHeld(holds);
+        if (pending.current !== user) return;
+        setHeld(holds.sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt)));
+        setLastRefresh(new Date().toISOString());
         setBorrowed(loans);
       } else {
-        setPersonal(await api.mine());
+        const records = await api.mine();
+        if (pending.current !== user) return;
+        setPersonal(records);
       }
       setLoadError('');
     } catch (error) {
-      setLoadError(messageOf(error));
+      if (pending.current === user) setLoadError(messageOf(error));
     } finally {
-      setLoading(false);
+      if (pending.current === user) {
+        pending.current = null;
+        setLoading(false);
+      }
     }
   }, [user]);
 
   useEffect(() => {
     // Carrega do servidor ao entrar; sem usuário, descarta tudo o que era da sessão anterior.
+    setLastRefresh(undefined);
     if (user) void refresh();
     else {
+      pending.current = null;
+      setLoading(false);
       setBooks([]);
       setPersonal([]);
       setHeld([]);
@@ -89,7 +104,23 @@ export function useLibrary(user: Person | null) {
     }
   }, [user, refresh]);
 
-  const currentLoan = personal.find((r) => r.state === 'BORROWED');
+  useEffect(() => {
+    if (!staff || page !== 'service') return;
+    const update = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    update();
+    const timer = window.setInterval(update, 30000);
+    window.addEventListener('focus', update);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [staff, page, refresh]);
+
+  const currentLoan = firstLoan(personal);
   const loanBook = books.find((b) => b.id === currentLoan?.bookId);
   const filteredBooks = useMemo(
     () =>
@@ -113,6 +144,7 @@ export function useLibrary(user: Person | null) {
   }
   function open(next: Dialog) {
     setDialogError('');
+    setCodeError('');
     setDamaged(false);
     setDialog(next);
   }
@@ -150,6 +182,7 @@ export function useLibrary(user: Person | null) {
     }
   }
   async function findCode(value = code) {
+    const scanning = dialog?.kind === 'scanner';
     setBusy(true);
     try {
       const record = await api.lookup(value);
@@ -158,7 +191,7 @@ export function useLibrary(user: Person | null) {
       open({ kind: record.state === 'RESERVED' ? 'checkout' : 'return', id: record.id });
     } catch (error) {
       setCodeError(messageOf(error));
-      codeRef.current?.focus();
+      if (!scanning) codeRef.current?.focus();
     } finally {
       setBusy(false);
     }
@@ -205,6 +238,7 @@ export function useLibrary(user: Person | null) {
     damaged,
     serviceTab,
     loading,
+    lastRefresh,
     loadError,
     busy,
     headingRef,

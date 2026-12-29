@@ -50,6 +50,12 @@ class StaffAdminApiTest extends ApiTestSupport {
         assertThat(invite.get("emailed").asBoolean()).isFalse();
         assertThat(mailer.sent).isEmpty();
         clock.advance(Duration.ofHours(73));
+        for (JsonNode member : body(get("/api/admin/staff", staff()))) {
+            if (member.get("email").asText().equals("bia@escola.com")) {
+                assertThat(member.get("inviteExpired").asBoolean()).isTrue();
+                assertThat(member.get("invitePending").asBoolean()).isFalse();
+            }
+        }
         post("/api/auth/reset-with-token", Map.of("token", token(invite.get("inviteLink").asText()),
                 "password", "senha-da-bia"), null).andExpect(status().isBadRequest());
     }

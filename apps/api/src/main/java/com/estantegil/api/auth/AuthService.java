@@ -120,6 +120,7 @@ public class AuthService {
         PersonEntity person = people.findById(account.get().getPersonId()).orElseThrow();
         // Só depois da senha certa: sem ela, conta desativada e inexistente parecem iguais.
         if (!person.isActive()) throw new ApiException(HttpStatus.FORBIDDEN, INACTIVE);
+        account.get().markLogin(clock.instant());
         return new SessionDto(openSession(account.get().getId()), UserDto.of(person));
     }
 
@@ -159,7 +160,7 @@ public class AuthService {
         String token = randomToken();
         int minutes = properties.mail().resetMinutes();
         resetTokens.save(new PasswordResetToken(
-                hash(token), account.get().getId(), now, now.plus(Duration.ofMinutes(minutes))));
+                hash(token), account.get().getId(), now, now.plus(Duration.ofMinutes(minutes)), false));
         String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
         try {
             mailer.send(account.get().getEmail(), person.getFullName().split(" ")[0], link, minutes);
@@ -239,7 +240,7 @@ public class AuthService {
         resetTokens.expireAll(account.getId(), now);
         String token = randomToken();
         resetTokens.save(new PasswordResetToken(
-                hash(token), account.getId(), now, now.plus(Duration.ofHours(INVITE_HOURS))));
+                hash(token), account.getId(), now, now.plus(Duration.ofHours(INVITE_HOURS)), true));
         String link = properties.mail().publicUrl().replaceAll("/+$", "") + "/?redefinir=" + token;
         boolean emailed = false;
         if (mailer.sendsEmail()) {

@@ -50,7 +50,7 @@ test('aluno reserva e equipe confirma pelo código manual e recebe devolução',
   await page.getByRole('button', { name: 'Confirmar retirada' }).click();
   await expect(page.getByRole('status')).toContainText('Retirada registrada');
   await page.getByRole('button', { name: /Devoluções/ }).click();
-  await page.getByRole('button', { name: /Marina Oliveira Dom Casmurro/ }).click();
+  await page.getByRole('button', { name: /Marina Oliveira.*Dom Casmurro/ }).click();
   await page.getByRole('button', { name: 'Registrar devolução' }).click();
   await expect(page.getByRole('status')).toContainText('Devolução registrada');
   await page.getByRole('button', { name: 'Sair da conta' }).click();
@@ -156,6 +156,23 @@ test('a equipe lê o QR pela câmera e ainda confirma a entrega', async ({ page 
   await expect(page.getByRole('status').first()).toContainText('Retirada registrada');
 });
 
+test('o leitor mantém a janela aberta quando a reserva não está mais disponível', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.route('**/api/service/lookup?*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.fulfill({ status: 404, json: { error: 'Reserva cancelada.' } });
+  });
+  await page.getByRole('button', { name: 'Escanear QR code' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Buscando…')).toBeVisible();
+  await expect(dialog.getByRole('alert')).toContainText('Reserva cancelada.');
+  await dialog.getByRole('button', { name: 'Ler outro código' }).click();
+  await expect(dialog.locator('video')).toBeVisible();
+});
+
 test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
   await page.goto('/');
   await signIn(page, 'monitoria@estantegil.test', staff.password);
@@ -239,16 +256,16 @@ test('a bibliotecária importa a lista e o aluno novo faz o primeiro acesso', as
   await signIn(page, staff.email, staff.password);
   await openPeople(page);
   await page
-    .getByLabel('Ou cole o conteúdo')
+    .getByRole('textbox', { name: 'Ou cole as células da planilha com o cabeçalho' })
     .fill('matricula;nome;nascimento;turma\n20260101;Ana Souza;05/04/2010;1º ano A\n2026;Erro;x;y');
   await page.getByRole('button', { name: 'Conferir arquivo' }).click();
   await expect(page.getByText('Linha 3:')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Importar/ })).toBeDisabled();
   await page
-    .getByLabel('Ou cole o conteúdo')
+    .getByRole('textbox', { name: 'Ou cole as células da planilha com o cabeçalho' })
     .fill('matricula;nome;nascimento;turma\n20260101;Ana Souza;05/04/2010;1º ano A');
   await page.getByRole('button', { name: 'Conferir arquivo' }).click();
-  await page.getByRole('button', { name: 'Importar 1 alunos' }).click();
+  await page.getByRole('button', { name: 'Importar 1 aluno' }).click();
   await expect(page.getByRole('status').first()).toContainText('Lista importada');
   await page.getByLabel('Buscar aluno por nome ou matrícula').fill('Ana');
   await expect(page.locator('.person-rows li', { hasText: 'Ana Souza' })).toContainText(

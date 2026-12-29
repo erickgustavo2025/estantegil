@@ -1,5 +1,6 @@
 package com.estantegil.api.circulation;
 
+import com.estantegil.api.auth.PersonEntity;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -26,17 +27,21 @@ public final class CirculationDtos {
             UUID id,
             String code,
             String studentName,
+            String studentDetail,
+            String studentRegistration,
             String bookId,
             String copyId,
             CirculationState state,
             Instant createdAt,
             Instant expiresAt,
             Instant dueAt) {
-        static StaffRecord of(CirculationEntity c, String studentName) {
+        static StaffRecord of(CirculationEntity c, PersonEntity student) {
             return new StaffRecord(
                     c.getId(),
                     c.getCode(),
-                    studentName,
+                    student == null ? "" : student.getFullName(),
+                    student == null ? "" : student.getDetail(),
+                    student == null ? "" : student.getRegistration(),
                     c.getBookId(),
                     c.getCopyId(),
                     c.getState(),

@@ -28,6 +28,8 @@ export function LibraryDialogs() {
     codeRef,
     setCode,
     findCode,
+    codeError,
+    setCodeError,
   } = useLibraryContext();
   return (
     <>
@@ -50,7 +52,7 @@ export function LibraryDialogs() {
                   <strong>{dialog.book.year}</strong>Publicação original
                 </span>
                 <span>
-                  <strong>{dialog.book.pages}</strong>Páginas ilustrativas
+                  <strong>{dialog.book.pages}</strong>Páginas
                 </span>
               </div>
             </div>
@@ -65,11 +67,7 @@ export function LibraryDialogs() {
             </div>
           )}
           {librarian && <CopiesPanel bookId={dialog.book.id} onChange={() => void refresh()} />}
-          {dialog.book.cover && (
-            <p className="subtle-note">
-              Capa original criada para esta prévia; não representa uma edição comercial.
-            </p>
-          )}
+          {dialog.book.cover && <p className="subtle-note">Capa ilustrativa.</p>}
           {dialogError && <Feedback message={dialogError} error />}
           <div className="modal-actions">
             <button className="button secondary" onClick={close}>
@@ -115,7 +113,7 @@ export function LibraryDialogs() {
                 value={selectedRecord.code}
                 size={174}
                 level="M"
-                title="QR code da reserva demonstrativa"
+                title="QR code da reserva"
               />
               <p>Mostre este código à equipe</p>
               <strong className="reservation-code">{selectedRecord.code}</strong>
@@ -173,6 +171,9 @@ export function LibraryDialogs() {
               <div>
                 <h3>{selectedBook.title}</h3>
                 <p>{selectedRecord.studentName ?? ''}</p>
+                <p>
+                  {selectedRecord.studentDetail} · {selectedRecord.studentRegistration}
+                </p>
                 <code>{selectedRecord.code}</code>
               </div>
             </div>
@@ -253,16 +254,27 @@ export function LibraryDialogs() {
 
       {dialog?.kind === 'scanner' && (
         <Modal title="Leitura de QR code" onClose={close} className="scanner-modal">
-          <QrScanner
-            onCode={(value) => {
-              setCode(value);
-              void findCode(value);
-            }}
-            onManual={() => {
-              close();
-              setTimeout(() => codeRef.current?.focus(), 0);
-            }}
-          />
+          {busy ? (
+            <p role="status">Buscando…</p>
+          ) : codeError ? (
+            <>
+              <p role="alert">{codeError}</p>
+              <button className="button primary" onClick={() => setCodeError('')}>
+                Ler outro código
+              </button>
+            </>
+          ) : (
+            <QrScanner
+              onCode={(value) => {
+                setCode(value);
+                void findCode(value);
+              }}
+              onManual={() => {
+                close();
+                setTimeout(() => codeRef.current?.focus(), 0);
+              }}
+            />
+          )}
         </Modal>
       )}
     </>

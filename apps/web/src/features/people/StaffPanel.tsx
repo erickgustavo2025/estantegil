@@ -170,13 +170,21 @@ export function StaffPanel() {
                   </small>
                 </span>
                 <Status
-                  tone={!member.active ? 'muted' : member.invitePending ? 'warning' : 'success'}
+                  tone={
+                    !member.active
+                      ? 'muted'
+                      : member.invitePending || member.inviteExpired
+                        ? 'warning'
+                        : 'success'
+                  }
                 >
                   {!member.active
                     ? 'Desativada'
                     : member.invitePending
                       ? 'Convite pendente'
-                      : 'Ativa'}
+                      : member.inviteExpired
+                        ? 'Convite vencido'
+                        : 'Ativa'}
                 </Status>
                 {member.active && member.id !== user?.id && (
                   <button className="text-button" onClick={() => void reinvite(member)}>

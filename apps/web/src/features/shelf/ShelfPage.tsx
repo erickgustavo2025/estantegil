@@ -1,10 +1,13 @@
 import { BookMarked, QrCode, CalendarDays, ArrowRight, Info } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
+import { dueLabel } from '../../lib/loans';
 import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 export function ShelfPage() {
   const { headingRef, personal, books, policy, open, navigate } = useLibraryContext();
+  const loans = personal.filter((r) => r.state === 'BORROWED').length;
+  const reservations = personal.filter((r) => r.state === 'RESERVED').length;
   return (
     <>
       <div className="page-heading">
@@ -17,11 +20,11 @@ export function ShelfPage() {
       <div className="shelf-summary">
         <span>
           <BookMarked size={19} aria-hidden="true" />
-          {personal.filter((r) => r.state === 'BORROWED').length} emprestado
+          {loans} {loans === 1 ? 'emprestado' : 'emprestados'}
         </span>
         <span>
           <QrCode size={19} aria-hidden="true" />
-          {personal.filter((r) => r.state === 'RESERVED').length} reservado
+          {reservations} {reservations === 1 ? 'reservado' : 'reservados'}
         </span>
         <small>Até {policy.maxActive} livros por vez</small>
       </div>
@@ -43,7 +46,7 @@ export function ShelfPage() {
                     <CalendarDays size={17} aria-hidden="true" />
                     {record.state === 'RESERVED'
                       ? `Retire até ${dateLabel(record.expiresAt)}, ${timeLabel(record.expiresAt)}`
-                      : `Devolver até ${dateLabel(record.dueAt!)}`}
+                      : dueLabel(record.dueAt!)}
                   </div>
                   {record.state === 'RESERVED' ? (
                     <button

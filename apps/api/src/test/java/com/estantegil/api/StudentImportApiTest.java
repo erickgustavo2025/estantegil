@@ -50,6 +50,21 @@ class StudentImportApiTest extends ApiTestSupport {
     }
 
     @Test
+    void searchesAccentsAndPagesWithinClassroom() throws Exception {
+        String staff = staff();
+        var csv = new StringBuilder("matricula;nome;nascimento;turma\n");
+        for (int i = 0; i < 52; i++) {
+            csv.append(30000 + i).append(";João ").append(i).append(";01/01/2010;A\n");
+        }
+        post("/api/admin/students/import?apply=true", Map.of("csv", csv.toString()), staff)
+                .andExpect(status().isOk());
+        var page = body(get("/api/admin/students?q=JOAO&classroom=A&page=1", staff));
+        assertThat(page.get("matched").asInt()).isEqualTo(52);
+        assertThat(page.get("items")).hasSize(2);
+        assertThat(body(get("/api/admin/students?q=joao&classroom=B", staff)).get("items")).isEmpty();
+    }
+
+    @Test
     void listingSearchesByNameOrRegistrationWithoutBirthDates() throws Exception {
         String staff = staff();
         marina();

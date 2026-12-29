@@ -25,6 +25,14 @@ class StudentCsvTest {
     }
 
     @Test
+    void acceptsSpreadsheetPaste() {
+        var result = StudentCsv.parse("Matrícula\tNome\tNascimento\tTurma\n"
+                + "20260102\tAna Souza\t05/04/2010\t1º ano A", TODAY);
+        assertThat(result.errors()).isEmpty();
+        assertThat(result.rows().get(0).classroom()).isEqualTo("1º ano A");
+    }
+
+    @Test
     void acceptsCommasAndReportsEachBadLineWithoutPersonalData() {
         var result = StudentCsv.parse("matricula,nome,nascimento\n"
                 + "12,Ana,01/01/2010\n"

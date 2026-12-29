@@ -33,7 +33,7 @@ public class StudentAdminController {
     public record StudentDto(
             UUID id, String name, String registration, String detail, boolean active, boolean hasAccount) {}
 
-    public record StudentPage(long total, List<StudentDto> items) {}
+    public record StudentPage(long total, long matched, List<String> classrooms, List<StudentDto> items) {}
 
     public record ImportRequest(String csv) {}
 
@@ -52,16 +52,22 @@ public class StudentAdminController {
 
     @GetMapping
     @Transactional(readOnly = true)
-    StudentPage list(@RequestParam(defaultValue = "") String q) {
-        String term = q.strip();
-        List<PersonEntity> found = people.searchStudents(
-                "%" + term.toLowerCase().replace("%", "").replace("_", "") + "%", PageRequest.of(0, 50));
+    StudentPage list(@RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String classroom,
+            @RequestParam(defaultValue = "0") int page) {
+        if (page < 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Página inválida.");
+        String term = java.text.Normalizer.normalize(q.strip(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT)
+                .replace("%", "").replace("_", "").replace("\\", "");
+        var result = people.searchStudents("%" + term + "%", classroom, PageRequest.of(page, 50));
+        List<PersonEntity> found = result.getContent();
         Set<UUID> withAccount = accounts.findAllByPersonIdIn(found.stream().map(PersonEntity::getId).toList())
                 .stream()
                 .map(a -> a.getPersonId())
                 .collect(Collectors.toSet());
         return new StudentPage(
                 people.countByRole(com.estantegil.api.auth.Role.STUDENT),
+                result.getTotalElements(), people.classrooms(),
                 found.stream()
                         .map(p -> new StudentDto(
                                 p.getId(), p.getFullName(), p.getRegistration(), p.getDetail(), p.isActive(),

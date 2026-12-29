@@ -38,6 +38,8 @@ class CirculationApiTest extends ApiTestSupport {
         assertThat(record.get("state").asText()).isEqualTo("RESERVED");
         assertThat(record.has("copyId")).isFalse();
         assertThat(record.has("studentName")).isFalse();
+        assertThat(record.has("studentRegistration")).isFalse();
+        assertThat(record.has("studentDetail")).isFalse();
         assertThat(available(token, "dom-casmurro")).isTrue(); // sobra uma cópia
         reserve(luiza(), "dom-casmurro");
         assertThat(available(token, "dom-casmurro")).isFalse();
@@ -66,7 +68,7 @@ class CirculationApiTest extends ApiTestSupport {
         reserve(token, "dom-casmurro");
         post("/api/reservations", Map.of("bookId", "cortico"), token)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("dois livros")));
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("2 livros")));
         assertThat(jdbc.queryForObject(
                         "select count(*) from circulation where student_id = ? and state in ('RESERVED','BORROWED')",
                         Integer.class, com.estantegil.api.demo.DemoDataSeeder.MARINA))
@@ -105,6 +107,9 @@ class CirculationApiTest extends ApiTestSupport {
         String staff = staff();
         JsonNode record = body(get("/api/service/lookup?code= eg-luiza1 ", staff).andExpect(status().isOk()));
         assertThat(record.get("studentName").asText()).isEqualTo("Luiza Santos");
+        assertThat(record.get("studentRegistration").asText()).isNotBlank();
+        assertThat(record.get("studentDetail").asText()).isNotBlank();
+        assertThat(record.has("birthDate")).isFalse();
         String id = record.get("id").asText();
         JsonNode borrowed = body(post("/api/service/circulation/" + id + "/checkout", Map.of(), staff)
                 .andExpect(status().isOk()));

@@ -41,10 +41,10 @@ export default function App() {
           <button
             className="brand"
             onClick={() => navigate(staff ? 'service' : 'catalog')}
-            aria-label="EstanteGil, início"
+            aria-label="EstanteGil Biblioteca Escolar, início"
           >
             <span className="brand-symbol">
-              <img src="/brand/estantegil.png" alt="" />
+              <img src="/brand/estantegil.webp" alt="" />
             </span>
             <span>
               <strong>

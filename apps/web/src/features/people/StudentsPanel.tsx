@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FileUp, Search, UploadCloud } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { readCsvFile } from '../../lib/csvFile';
@@ -17,22 +17,36 @@ export function StudentsPanel() {
   const [imported, setImported] = useState('');
   const [working, setWorking] = useState(false);
   const [query, setQuery] = useState('');
-  const [list, setList] = useState<{ total: number; items: StudentRow[] } | null>(null);
+  const [classroom, setClassroom] = useState('');
+  const [page, setPage] = useState(0);
+  const [list, setList] = useState<{
+    total: number;
+    matched: number;
+    classrooms: string[];
+    items: StudentRow[];
+  } | null>(null);
   const [listError, setListError] = useState('');
   const [toggling, setToggling] = useState<StudentRow | null>(null);
   const [toggleError, setToggleError] = useState('');
 
-  const load = useCallback(async (term: string) => {
+  const requestId = useRef(0);
+  const load = useCallback(async () => {
+    const id = ++requestId.current;
     try {
-      setList(await api.students(term));
+      const result = await api.students(query, classroom, page);
+      if (id !== requestId.current) return;
+      setList(result);
       setListError('');
     } catch (error) {
-      setListError(messageOf(error));
+      if (id === requestId.current) setListError(messageOf(error));
     }
-  }, []);
+  }, [query, classroom, page]);
   useEffect(() => {
-    const timer = setTimeout(() => void load(query), 250);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => void load(), 250);
+    return () => {
+      requestId.current++;
+      clearTimeout(timer);
+    };
   }, [query, load]);
 
   async function check(apply: boolean) {
@@ -48,7 +62,7 @@ export function StudentsPanel() {
         setPreview(null);
         setCsv('');
         setFileName('');
-        await load(query);
+        await load();
       } else setImported('');
     } catch (error) {
       setImportError(messageOf(error));
@@ -61,7 +75,7 @@ export function StudentsPanel() {
     try {
       await api.setActive(toggling.id, !toggling.active);
       setToggling(null);
-      await load(query);
+      await load();
     } catch (error) {
       setToggleError(messageOf(error));
     }
@@ -97,7 +111,7 @@ export function StudentsPanel() {
           />
         </label>
         <div className="auth-field">
-          <label htmlFor="csv-text">Ou cole o conteúdo</label>
+          <label htmlFor="csv-text">Ou cole as células da planilha com o cabeçalho</label>
           <textarea
             id="csv-text"
             rows={4}
@@ -148,7 +162,9 @@ export function StudentsPanel() {
             onClick={() => void check(true)}
           >
             <UploadCloud size={18} aria-hidden="true" />
-            {preview && changes > 0 ? `Importar ${changes} alunos` : 'Importar'}
+            {preview && changes > 0
+              ? `Importar ${changes} ${changes === 1 ? 'aluno' : 'alunos'}`
+              : 'Importar'}
           </button>
         </div>
       </section>
@@ -159,7 +175,7 @@ export function StudentsPanel() {
             <h2 id="students-title">Alunos</h2>
             <p aria-live="polite">
               {list
-                ? `${list.total} cadastrados${query ? `, ${list.items.length} encontrados` : ''}`
+                ? `${list.total} cadastrados${query || classroom ? `, ${list.matched} encontrados` : ''}`
                 : ''}
             </p>
           </div>
@@ -172,15 +188,35 @@ export function StudentsPanel() {
             placeholder="Nome ou matrícula"
             aria-label="Buscar aluno por nome ou matrícula"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setPage(0);
+              setQuery(event.target.value);
+            }}
           />
+        </label>
+        <label>
+          Turma
+          <select
+            value={classroom}
+            onChange={(event) => {
+              setPage(0);
+              setClassroom(event.target.value);
+            }}
+          >
+            <option value="">Todas as turmas</option>
+            {list?.classrooms.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
         </label>
         {listError && <Feedback message={listError} error />}
         {list && !list.items.length && (
           <EmptyState
-            title={query ? 'Nenhum aluno encontrado' : 'Nenhum aluno cadastrado'}
+            title={query || classroom ? 'Nenhum aluno encontrado' : 'Nenhum aluno cadastrado'}
             description={
-              query ? 'Confira o nome ou a matrícula.' : 'Importe a lista da secretaria.'
+              query || classroom
+                ? 'Confira o nome ou a matrícula.'
+                : 'Importe a lista da secretaria.'
             }
           />
         )}
@@ -215,6 +251,27 @@ export function StudentsPanel() {
               </li>
             ))}
           </ul>
+        )}
+        {list && list.matched > 50 && (
+          <div className="people-actions">
+            <button
+              className="button secondary"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              Anterior
+            </button>
+            <span>
+              Página {page + 1} de {Math.ceil(list.matched / 50)}
+            </span>
+            <button
+              className="button secondary"
+              disabled={(page + 1) * 50 >= list.matched}
+              onClick={() => setPage(page + 1)}
+            >
+              Próxima
+            </button>
+          </div>
         )}
       </section>
 

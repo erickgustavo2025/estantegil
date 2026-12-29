@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/admin/staff")
 public class StaffAdminController {
-    public record StaffDto(UUID id, String name, String email, Role role, boolean active, boolean invitePending) {}
+    public record StaffDto(UUID id, String name, String email, Role role, boolean active, boolean invitePending, boolean inviteExpired) {}
 
     public record NewStaff(String name, String email, Role role) {}
 
@@ -63,10 +63,12 @@ public class StaffAdminController {
         return staff.stream()
                 .map(p -> {
                     AccountEntity account = byPerson.get(p.getId());
-                    boolean pending = account != null && tokens.hasUsable(account.getId(), clock.instant());
+                    boolean awaiting = account != null && !account.hasLoggedIn();
+                    boolean pending = awaiting && tokens.hasPendingInvite(account.getId(), clock.instant());
+                    boolean expired = awaiting && tokens.hasExpiredInvite(account.getId(), clock.instant());
                     return new StaffDto(
                             p.getId(), p.getFullName(), account == null ? "" : account.getEmail(), p.getRole(),
-                            p.isActive(), pending);
+                            p.isActive(), pending, expired);
                 })
                 .toList();
     }
