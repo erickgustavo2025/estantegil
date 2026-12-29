@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, Download, Smartphone } from 'lucide-react';
+// O APK fica nas versões do GitHub; scripts/update-apk.sh publica um novo e atualiza este arquivo.
+import app from './app.json';
 
-type Info = { size: number; sha256: string; updated: string };
-
-export const APK_URL = '/app/EstanteGil.apk';
 export const isDownloadPage = () => window.location.pathname.replace(/\/+$/, '') === '/baixar';
 
 const steps = [
@@ -16,16 +15,9 @@ const steps = [
 
 export function DownloadPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [info, setInfo] = useState<Info | null>(null);
 
   useEffect(() => {
     headingRef.current?.focus();
-    fetch('/app/app.json')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: Info | null) => {
-        if (data && typeof data.size === 'number') setInfo(data);
-      })
-      .catch(() => undefined);
   }, []);
 
   return (
@@ -51,10 +43,9 @@ export function DownloadPage() {
           <p className="intro">
             Reserve livros e acompanhe suas retiradas pelo celular. Funciona em aparelhos Android.
           </p>
-          <a className="button primary wide" href={APK_URL} download="EstanteGil.apk">
+          <a className="button primary wide" href={app.url}>
             <Download size={18} aria-hidden="true" />
-            Baixar o app
-            {info ? ` (${(info.size / 1_000_000).toFixed(1).replace('.', ',')} MB)` : ''}
+            Baixar o app ({(app.size / 1_000_000).toFixed(1).replace('.', ',')} MB)
           </a>
           <h2 className="download-subtitle">
             <Smartphone size={18} aria-hidden="true" />
@@ -69,15 +60,13 @@ export function DownloadPage() {
             O app ainda é uma versão de teste e não vem da loja do Google, por isso o Android pede
             essas confirmações. No iPhone, use o site no navegador.
           </p>
-          {info && (
-            <details className="download-check">
-              <summary>Conferir o arquivo</summary>
-              <p>
-                Atualizado em {info.updated.split('-').reverse().join('/')}. SHA-256:
-                <code>{info.sha256}</code>
-              </p>
-            </details>
-          )}
+          <details className="download-check">
+            <summary>Conferir o arquivo</summary>
+            <p>
+              Atualizado em {app.updated.split('-').reverse().join('/')}. SHA-256:
+              <code>{app.sha256}</code>
+            </p>
+          </details>
           <div className="auth-links">
             <a className="text-button" href="/">
               <ArrowLeft size={16} aria-hidden="true" />

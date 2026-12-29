@@ -384,16 +384,18 @@ test('nenhuma tela da equipe fica sob as barras do sistema', async ({ page }) =>
   await expectClearOfSystemBars(page, 'avisos');
 });
 
-test('a página de download do app abre sem entrar e entrega o APK', async ({ page, request }) => {
+test('a página de download do app abre sem entrar e aponta para o APK no GitHub', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Baixar o app Android' }).click();
   await expect(page).toHaveURL(/\/baixar$/);
   await expect(page.getByRole('heading', { name: 'Baixe o aplicativo' })).toBeVisible();
   const link = page.getByRole('link', { name: /Baixar o app \(/ });
-  await expect(link).toHaveAttribute('href', '/app/EstanteGil.apk');
-  const apk = await request.get('/app/EstanteGil.apk');
-  expect(apk.status()).toBe(200);
-  expect((await apk.body()).length).toBeGreaterThan(1_000_000);
+  await expect(link).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/erickgustavo2025\/estantegil\/releases\/download\/app-[\d-]+\/EstanteGil\.apk$/,
+  );
   await page.getByRole('link', { name: 'Voltar para o login' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
 });
