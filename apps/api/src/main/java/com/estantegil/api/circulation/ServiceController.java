@@ -62,12 +62,12 @@ public class ServiceController {
     }
 
     private List<StaffRecord> staff(Collection<CirculationEntity> records) {
-        Map<UUID, String> names = people.findAllById(
+        Map<UUID, PersonEntity> students = people.findAllById(
                         records.stream().map(CirculationEntity::getStudentId).distinct().toList())
                 .stream()
-                .collect(Collectors.toMap(PersonEntity::getId, PersonEntity::getFullName, (a, b) -> a));
+                .collect(Collectors.toMap(PersonEntity::getId, student -> student));
         return records.stream()
-                .map(c -> StaffRecord.of(c, names.getOrDefault(c.getStudentId(), "")))
+                .map(c -> StaffRecord.of(c, students.get(c.getStudentId())))
                 .toList();
     }
 }

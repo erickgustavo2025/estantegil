@@ -24,6 +24,17 @@ public class AccountEntity {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    @Column(name = "first_login_at")
+    private Instant firstLoginAt;
+
+    public void markLogin(Instant now) {
+        if (firstLoginAt == null) firstLoginAt = now;
+    }
+
+    public boolean hasLoggedIn() {
+        return firstLoginAt != null;
+    }
+
     protected AccountEntity() {}
 
     public AccountEntity(UUID id, UUID personId, String email, String passwordHash, Instant createdAt) {

@@ -175,7 +175,7 @@ textarea {
 }
 .brand small {
   display: block;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 2px;
   color: var(--muted);
   margin-top: 7px;
@@ -228,7 +228,7 @@ textarea {
   font-weight: 600;
 }
 .profile-text small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .avatar {
@@ -260,7 +260,7 @@ textarea {
 }
 .eyebrow {
   color: var(--primary);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.8px;
   text-transform: uppercase;
@@ -294,14 +294,14 @@ textarea {
   line-height: 1.45;
 }
 .edition-stamp > svg {
-  color: #9c740e;
+  color: #75540a;
 }
 .edition-stamp strong {
   font-weight: 700;
 }
 .welcome-aside p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin: 14px 0 0 38px;
 }
 .due-banner {
@@ -376,7 +376,7 @@ textarea {
   outline: none;
 }
 .search-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   padding-left: 12px;
   border-left: 1px solid var(--border);
@@ -426,7 +426,7 @@ textarea {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .collection-label > span {
@@ -533,14 +533,14 @@ textarea {
   color: #553d00;
   background: var(--accent);
   border-radius: 4px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 .book-info {
   padding: 14px 2px 0;
 }
 .book-category {
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--muted);
@@ -560,7 +560,7 @@ textarea {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   padding: 5px 8px;
   border-radius: 5px;
@@ -578,7 +578,7 @@ textarea {
   background: var(--success-bg);
 }
 .status-muted {
-  color: var(--muted);
+  color: #475569;
   background: #e9edf2;
 }
 .status-warning {
@@ -613,7 +613,7 @@ textarea {
   justify-content: space-between;
   gap: 20px;
   border-top: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   padding: 22px 0 28px;
   margin-top: 26px;
@@ -760,7 +760,7 @@ textarea {
 }
 .shelf-summary small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-left: auto;
 }
 .shelf-list {
@@ -803,7 +803,7 @@ textarea {
 }
 .subtle-note {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   margin: 16px 0;
 }
@@ -827,7 +827,7 @@ textarea {
   gap: 7px;
   align-items: center;
   color: var(--primary);
-  font-size: 11px;
+  font-size: 12px;
   padding: 8px 12px;
   border-radius: 7px;
   background: var(--info-bg);
@@ -867,7 +867,7 @@ textarea {
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin: 22px 0;
 }
 .or-divider span {
@@ -880,7 +880,7 @@ textarea {
 }
 .field-label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -918,7 +918,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 12px;
   margin: 24px 0 0;
 }
 .service-queue {
@@ -952,7 +952,7 @@ textarea {
   padding: 1px 7px;
   background: #e6ecf4;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .queue-item {
   display: flex;
@@ -987,7 +987,7 @@ textarea {
   color: var(--muted);
 }
 .queue-copy small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--primary);
 }
 .notice-list {
@@ -1091,7 +1091,7 @@ textarea {
   margin-top: 22px;
 }
 .book-facts span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   display: grid;
   gap: 3px;
@@ -1116,7 +1116,7 @@ textarea {
 }
 .recommendation strong {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 4px;
 }
 .modal-actions {
@@ -1172,12 +1172,12 @@ textarea {
   font-size: 13px;
 }
 .ticket-book p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin: 3px 0 7px;
 }
 .ticket-book .status {
-  font-size: 9px;
+  font-size: 12px;
 }
 .ticket-perforation {
   margin: 23px -19px 20px;
@@ -1216,7 +1216,7 @@ textarea {
   display: block;
 }
 .qr-area p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin: 12px 0 5px;
 }
@@ -1236,17 +1236,17 @@ textarea {
 .ticket-details > span {
   display: flex;
   gap: 7px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ticket-details strong {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink);
   margin-top: 3px;
 }
 .receipt-help {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
   text-align: center;
@@ -1255,7 +1255,7 @@ textarea {
 .cancel-link {
   display: flex;
   margin: 5px auto -4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .confirmation-book {
@@ -1277,7 +1277,7 @@ textarea {
   margin: 8px 0;
 }
 .confirmation-book code {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .confirmation-details {
@@ -1409,7 +1409,7 @@ textarea {
     font-size: 22px;
   }
   .brand small {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1.7px;
   }
   .brand-symbol {
@@ -1425,7 +1425,7 @@ textarea {
   .avatar {
     width: 36px;
     height: 36px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .desktop-nav {
     display: none;
@@ -1437,7 +1437,7 @@ textarea {
     padding: 22px 0 20px;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 1.3px;
   }
   .welcome h1 {
@@ -1469,10 +1469,10 @@ textarea {
     width: 18px;
   }
   .due-banner strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .due-banner > span:nth-child(2) > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .due-separator {
     margin: 0 2px;
@@ -1503,7 +1503,7 @@ textarea {
     padding-bottom: 5px;
   }
   .filter {
-    font-size: 11px;
+    font-size: 12px;
     padding: 8px 12px;
     min-height: 44px;
     flex-shrink: 0;
@@ -1520,7 +1520,7 @@ textarea {
     letter-spacing: -0.5px;
   }
   .section-heading p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .collection-label {
     display: none;
@@ -1538,7 +1538,7 @@ textarea {
     width: 103px;
   }
   .curator-tag {
-    font-size: 7px;
+    font-size: 12px;
     gap: 3px;
     top: 9px;
     left: 6px;
@@ -1561,7 +1561,7 @@ textarea {
     padding: 10px 0 0;
   }
   .book-category {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.6px;
   }
   .book-info h3 {
@@ -1573,7 +1573,7 @@ textarea {
     margin-bottom: 7px;
   }
   .status {
-    font-size: 10px;
+    font-size: 12px;
     padding: 4px 6px;
     gap: 4px;
   }
@@ -1590,12 +1590,12 @@ textarea {
     font-size: 13px;
   }
   .reading-note p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .page-footer {
     flex-direction: column;
     gap: 5px;
-    font-size: 9px;
+    font-size: 12px;
     margin-top: 5px;
   }
   .mobile-nav {
@@ -1621,7 +1621,7 @@ textarea {
     gap: 4px;
     border-radius: 8px;
     padding: 4px 0;
-    font-size: 11px;
+    font-size: 12px;
   }
   .mobile-nav button.selected {
     color: var(--primary);
@@ -1651,7 +1651,7 @@ textarea {
   .shelf-summary small {
     margin-left: 0;
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
   }
   .shelf-item {
     padding: 18px 15px;
@@ -1667,14 +1667,14 @@ textarea {
   }
   .shelf-item-info > p,
   .record-date {
-    font-size: 10px;
+    font-size: 12px;
   }
   .record-date {
     margin: 13px 0;
     align-items: flex-start;
   }
   .shelf-item .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 9px 13px;
     min-height: 44px;
   }
@@ -1712,7 +1712,7 @@ textarea {
     font-size: 13px;
   }
   .queue-copy > span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .notice {
     gap: 16px;
@@ -1752,14 +1752,14 @@ textarea {
     width: 80px;
   }
   .book-detail .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 0.8px;
   }
   .book-detail h3 {
     font-size: 21px;
   }
   .detail-author {
-    font-size: 11px;
+    font-size: 12px;
     margin: 7px 0 11px;
   }
   .book-description {
@@ -1771,7 +1771,7 @@ textarea {
     margin-top: 16px;
   }
   .book-facts span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .modal-actions {
     flex-direction: column-reverse;
@@ -1809,7 +1809,7 @@ textarea {
     gap: 10px;
   }
   .confirmation-details span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .confirmation-book h3 {
     font-size: 18px;
@@ -1862,7 +1862,7 @@ html.modal-open {
   overflow: hidden;
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
 }
 .welcome h1 {
   font-size: clamp(30px, 3.2vw, 44px);
@@ -1903,7 +1903,7 @@ html.modal-open {
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .featured h2 {
@@ -2053,11 +2053,11 @@ html.modal-open {
   z-index: 2;
   border-radius: 999px;
   padding: 5px 9px;
-  font-size: 10px;
+  font-size: 12px;
   box-shadow: 0 2px 6px #553d0026;
 }
 .book-category {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
@@ -2067,7 +2067,7 @@ html.modal-open {
 }
 .status {
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 10px;
 }
 
@@ -2132,7 +2132,7 @@ html.modal-open {
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--background);
-  font-size: 11px;
+  font-size: 12px;
 }
 .book-modal .book-facts strong {
   font-size: 17px;
@@ -2197,7 +2197,7 @@ html.modal-open {
 }
 @media (max-width: 700px) {
   .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   .welcome h1 {
     font-size: 30px;
@@ -2279,13 +2279,13 @@ html.modal-open {
     transform: none;
   }
   .curator-tag {
-    font-size: 9px;
+    font-size: 12px;
     padding: 4px 7px;
     top: 10px;
     left: 8px;
   }
   .book-category {
-    font-size: 10px;
+    font-size: 12px;
   }
   .book-info h3 {
     font-size: 16px;
@@ -2294,7 +2294,7 @@ html.modal-open {
     font-size: 13px;
   }
   .status {
-    font-size: 11px;
+    font-size: 12px;
     padding: 4px 9px;
   }
 
@@ -2335,7 +2335,7 @@ html.modal-open {
     padding: 22px 20px 4px;
   }
   .book-modal .book-detail .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 1.2px;
   }
   .book-modal .book-detail h3 {
@@ -2348,7 +2348,7 @@ html.modal-open {
     font-size: 14px;
   }
   .book-modal .book-facts span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .book-modal .recommendation,
   .book-modal .subtle-note,
@@ -2460,7 +2460,7 @@ html.modal-open {
   overflow-wrap: anywhere;
 }
 .generated-cover small {
-  font-size: 0.65em;
+  font-size: 12px;
   color: var(--accent);
 }
 .copies-panel {

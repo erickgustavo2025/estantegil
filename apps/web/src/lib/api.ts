@@ -129,10 +129,10 @@ export const api = {
   addCopy: (bookId: string) => request<Copy>('POST', `/admin/books/${bookId}/copies`),
   setCondition: (copyId: string, condition: Copy['condition']) =>
     request<Copy>('POST', `/admin/copies/${copyId}/condition`, { condition }),
-  students: (query: string) =>
-    request<{ total: number; items: StudentRow[] }>(
+  students: (query: string, classroom: string, page: number) =>
+    request<{ total: number; matched: number; classrooms: string[]; items: StudentRow[] }>(
       'GET',
-      `/admin/students?q=${encodeURIComponent(query)}`,
+      `/admin/students?q=${encodeURIComponent(query)}&classroom=${encodeURIComponent(classroom)}&page=${page}`,
     ),
   importStudents: (csv: string, apply: boolean) =>
     request<ImportResult>('POST', `/admin/students/import?apply=${apply}`, { csv }),

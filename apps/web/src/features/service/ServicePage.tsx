@@ -1,5 +1,6 @@
 import { ShieldCheck, ScanLine, Keyboard, ArrowRight, ChevronRight, Info } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
+import { dueLabel, dueStatus } from '../../lib/loans';
 import { dateLabel, timeLabel } from '../../lib/format';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState } from '../../components/ui';
@@ -17,9 +18,13 @@ export function ServicePage() {
     setCodeError,
     held,
     borrowed,
+    refresh,
+    loading,
+    lastRefresh,
     serviceTab,
     setServiceTab,
   } = useLibraryContext();
+  const overdue = borrowed.filter((r) => r.dueAt && dueStatus(r.dueAt) === 'Atrasado').length;
   return (
     <>
       <div className="page-heading service-heading">
@@ -105,7 +110,13 @@ export function ServicePage() {
           <div className="section-heading">
             <div>
               <h2 id="queue-title">A biblioteca em movimento</h2>
-              <p>Próximas ações da equipe</p>
+              <p>
+                {overdue} {overdue === 1 ? 'empréstimo atrasado' : 'empréstimos atrasados'}
+              </p>
+              {lastRefresh && <p>Última atualização às {timeLabel(lastRefresh)}</p>}
+              <button className="button" disabled={loading} onClick={refresh}>
+                Atualizar fila
+              </button>
             </div>
           </div>
           <div className="queue-tabs" aria-label="Tipo de atendimento">
@@ -143,11 +154,14 @@ export function ServicePage() {
                     <BookCover book={book} />
                     <span className="queue-copy">
                       <strong>{record.studentName}</strong>
+                      <small>
+                        {record.studentDetail} · {record.studentRegistration}
+                      </small>
                       <span>{book.title}</span>
                       <small>
                         {record.state === 'RESERVED'
                           ? `Até ${dateLabel(record.expiresAt)}, ${timeLabel(record.expiresAt)}`
-                          : `Devolver até ${dateLabel(record.dueAt!)}`}
+                          : dueLabel(record.dueAt!)}
                       </small>
                     </span>
                     <ChevronRight size={20} aria-hidden="true" />

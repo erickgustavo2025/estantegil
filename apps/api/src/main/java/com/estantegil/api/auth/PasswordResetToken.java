@@ -26,9 +26,12 @@ public class PasswordResetToken {
     @Column(name = "used_at")
     private Instant usedAt;
 
+    private boolean invitation;
+
     protected PasswordResetToken() {}
 
-    public PasswordResetToken(String tokenHash, UUID accountId, Instant createdAt, Instant expiresAt) {
+    public PasswordResetToken(String tokenHash, UUID accountId, Instant createdAt, Instant expiresAt, boolean invitation) {
+        this.invitation = invitation;
         this.tokenHash = tokenHash;
         this.accountId = accountId;
         this.createdAt = createdAt;

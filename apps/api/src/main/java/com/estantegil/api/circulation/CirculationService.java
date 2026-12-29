@@ -71,7 +71,7 @@ public class CirculationService {
         if (active.size() >= policy.maxActive()) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
-                    "Você já tem dois livros entre reservas e empréstimos. Cancele uma reserva ou devolva um exemplar para continuar.");
+                    "Você já atingiu o limite de " + policy.maxActive() + " livros entre reservas e empréstimos. Cancele uma reserva ou devolva um exemplar para continuar.");
         }
         // Trava as cópias da obra: reservas concorrentes do mesmo livro passam uma de cada vez.
         List<CopyEntity> candidates = copies.lockGoodCopies(bookId);

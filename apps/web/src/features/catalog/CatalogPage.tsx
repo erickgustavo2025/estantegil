@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, BookMarked, BookPlus, Clock3, Search, X } from 'lucide-react';
 import { useLibraryContext } from '../../state/useLibrary';
-import { dateLabel } from '../../lib/format';
+import { dueLabel } from '../../lib/loans';
 import { BookCover } from '../../components/BookCover';
 import { EmptyState, Status } from '../../components/ui';
 const categories = ['Todos', 'Literatura brasileira', 'Ficção', 'Poesia', 'Tecnologia'];
@@ -71,8 +71,8 @@ export function CatalogPage() {
           <span>
             <strong>Uma história está com você</strong>
             <span>
-              {loanBook.title} <span className="due-separator">·</span> Devolver até{' '}
-              {dateLabel(currentLoan.dueAt!)}
+              {loanBook.title} <span className="due-separator">·</span>{' '}
+              {dueLabel(currentLoan.dueAt!)}
             </span>
           </span>
           <ArrowRight size={20} aria-hidden="true" />

@@ -18,6 +18,8 @@ export type Circulation = {
   id: string;
   code: string;
   studentName?: string;
+  studentDetail?: string;
+  studentRegistration?: string;
   bookId: string;
   copyId?: string;
   state: 'RESERVED' | 'BORROWED' | 'RETURNED' | 'CANCELED' | 'EXPIRED';
@@ -68,6 +70,7 @@ export type StaffMember = {
   role: Exclude<Role, 'STUDENT'>;
   active: boolean;
   invitePending: boolean;
+  inviteExpired: boolean;
 };
 export type Invite = { inviteLink: string; emailed: boolean };
 export type Policy = { maxActive: number; loanDays: number; holdHours: number };

@@ -22,14 +22,20 @@ public interface PersonRepository extends JpaRepository<PersonEntity, UUID> {
 
     java.util.List<PersonEntity> findAllByRegistrationIn(java.util.Collection<String> registrations);
 
-    @Query("""
-            select p from PersonEntity p
-            where p.role = com.estantegil.api.auth.Role.STUDENT
-              and (lower(p.fullName) like :term or p.registration like :term)
-            order by p.fullName
-            """)
-    java.util.List<PersonEntity> searchStudents(
-            @Param("term") String term, org.springframework.data.domain.Pageable page);
+    @Query(value = """
+            select p.* from persons p
+            where p.role = 'STUDENT'
+              and (translate(lower(p.full_name), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') like :term
+                   or p.registration like :term)
+              and (:classroom = '' or p.detail = :classroom)
+            order by p.full_name, p.id
+            """, nativeQuery = true)
+    org.springframework.data.domain.Page<PersonEntity> searchStudents(
+            @Param("term") String term, @Param("classroom") String classroom,
+            org.springframework.data.domain.Pageable page);
+
+    @Query("select distinct p.detail from PersonEntity p where p.role = com.estantegil.api.auth.Role.STUDENT order by p.detail")
+    java.util.List<String> classrooms();
 
     /** Trava a linha da pessoa para serializar reservas do mesmo aluno. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

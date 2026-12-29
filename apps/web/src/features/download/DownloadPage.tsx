@@ -39,7 +39,7 @@ export function DownloadPage() {
       <section className="auth-panel" aria-labelledby="download-title">
         <div className="auth-card">
           <div className="auth-brand">
-            <img src="/brand/estantegil.png" alt="" />
+            <img src="/brand/estantegil.webp" alt="" />
             <strong>
               Estante<span>Gil</span>
             </strong>

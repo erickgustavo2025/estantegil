@@ -132,7 +132,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                 new BookEntity("logica", "Primeiros passos em programação", "Acervo didático demonstrativo", "Tecnologia",
                         "Material fictício da demonstração: uma introdução a algoritmos, variáveis e estruturas de decisão. Representa os materiais técnicos que poderão integrar o acervo.",
                         2026, 180, "/covers/logica.svg", null));
-        books.saveAll(catalog);
+        books.saveAllAndFlush(catalog);
         for (BookEntity book : catalog) {
             copies.save(new CopyEntity(book.getId() + "-01", book.getId(), Condition.GOOD));
             copies.save(new CopyEntity(
@@ -146,11 +146,11 @@ public class DemoDataSeeder implements CommandLineRunner {
         people.save(PersonEntity.student(
                 LUIZA, "Luiza Santos", "1º ano · DS", "LS", "20260002", LocalDate.of(2009, 8, 2)));
         UUID staff = id("staff-demo");
-        people.save(PersonEntity.staff(staff, Role.LIBRARIAN, "Equipe da biblioteca", "Bibliotecária", "EB"));
+        people.saveAndFlush(PersonEntity.staff(staff, Role.LIBRARIAN, "Equipe da biblioteca", "Bibliotecária", "EB"));
         accounts.save(new AccountEntity(
                 UUID.randomUUID(), staff, STAFF_EMAIL, encoder.encode(staffPassword), now));
         UUID monitor = id("monitor-demo");
-        people.save(PersonEntity.staff(monitor, Role.MONITOR, "Monitoria da biblioteca", "Monitoria", "MB"));
+        people.saveAndFlush(PersonEntity.staff(monitor, Role.MONITOR, "Monitoria da biblioteca", "Monitoria", "MB"));
         accounts.save(new AccountEntity(
                 UUID.randomUUID(), monitor, MONITOR_EMAIL, encoder.encode(staffPassword), now));
 

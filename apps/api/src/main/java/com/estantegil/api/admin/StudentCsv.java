@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lê a lista de alunos exportada pela secretaria (CSV com ";" ou ","). Colunas obrigatórias:
+ * Lê a lista de alunos exportada pela secretaria (CSV com tabulação, ";" ou ","). Colunas obrigatórias:
  * matrícula, nome e nascimento; "turma" é opcional. Datas em dd/mm/aaaa ou aaaa-mm-dd.
  * As mensagens de erro citam só a linha e o problema, nunca os dados da pessoa.
  */
@@ -39,7 +39,8 @@ public final class StudentCsv {
             errors.add(new LineError(0, "O arquivo está vazio."));
             return new Result(rows, errors);
         }
-        char separator = lines[headerIndex].contains(";") ? ';' : ',';
+        String heading = lines[headerIndex];
+        char separator = heading.contains("\t") ? '\t' : heading.contains(";") ? ';' : ',';
         List<String> header = split(lines[headerIndex], separator);
         Map<String, Integer> columns = new HashMap<>();
         for (int i = 0; i < header.size(); i++) columns.putIfAbsent(normalize(header.get(i)), i);
