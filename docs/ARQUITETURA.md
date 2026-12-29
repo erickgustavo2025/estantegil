@@ -30,5 +30,5 @@ APK contém somente cliente e endereço público da API. Segredos pertencem ao s
 
 - Sem microsserviços: uma API permite rastrear a transação inteira de reserva/retirada.
 - Sem cópia do histórico do projeto antigo: requisitos e tecnologias do backend são diferentes.
-- Lockfiles versionados; builds, APKs e dados locais excluídos do Git. APKs poderão ser distribuídos por releases.
+- Lockfiles versionados; builds, APKs e dados locais excluídos do Git. O APK de teste é distribuído pelas versões do GitHub.
 - A assinatura de APK, quando configurada, usa keystore externo ao repositório.

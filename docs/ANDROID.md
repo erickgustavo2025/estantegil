@@ -8,16 +8,17 @@ Cada push e pull request gera um APK de debug no GitHub Actions (job `android`).
 
 ## Página de download no site
 
-O site tem a página `/baixar` (link "Baixar o app Android" na tela de entrada), que entrega o APK com as instruções de instalação. O repositório é privado, então o arquivo fica no próprio site: `apps/web/public/app/EstanteGil.apk`, com `app.json` (tamanho e SHA-256 mostrados na página).
+O site tem a página `/baixar` (link "Baixar o app Android" na tela de entrada), com as instruções de instalação. O APK fica nas [versões do GitHub](https://github.com/erickgustavo2025/estantegil/releases), e não dentro do Git. O endereço, o tamanho e o SHA-256 mostrados na página vêm de `apps/web/src/features/download/app.json`.
 
-Para publicar um APK novo (baixado do artefato `estantegil-debug-apk` da CI):
+Para publicar um APK novo (baixado do artefato `estantegil-debug-apk` da CI), com o GitHub CLI conectado:
 
 ```bash
 bash scripts/update-apk.sh caminho/do/app-debug.apk
+git add apps/web/src/features/download/app.json
 git commit -m "chore(android): atualiza o APK da página de download"
 ```
 
-O `.gitignore` bloqueia `*.apk`; o script força a entrada só desse arquivo. Cada APK novo soma cerca de 7 MB ao histórico. Como cada build de debug usa uma assinatura própria, quem já tem o app instalado precisa desinstalá-lo antes de instalar uma versão nova.
+O script cria uma versão `app-AAAA-MM-DD` com o arquivo e atualiza o `app.json`. O site passa a oferecer o APK novo quando a mudança entra na `main`. Como cada build de debug usa uma assinatura própria, quem já tem o app instalado precisa desinstalá-lo antes de instalar uma versão nova.
 
 ## Apontar para a API
 
