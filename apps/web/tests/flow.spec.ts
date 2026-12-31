@@ -441,3 +441,25 @@ test('a página de download do app abre sem entrar e entrega o APK', async ({ pa
   await page.getByRole('link', { name: 'Voltar para o login' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
 });
+
+test('Minha estante usa plurais e respeita o limite configurado', async ({ page }) => {
+  await page.goto('/');
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('0 reservados');
+  await expect(page.locator('.shelf-summary')).toContainText('Até 2 livros por vez');
+
+  await page.getByRole('button', { name: 'Catálogo' }).first().click();
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('1 reservado');
+
+  await page.getByRole('button', { name: 'Catálogo' }).first().click();
+  await page.getByRole('button', { name: 'Ver O Cortiço', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('limite de 2 livros');
+});
