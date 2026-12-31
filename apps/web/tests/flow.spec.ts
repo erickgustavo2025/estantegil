@@ -476,3 +476,56 @@ test('as três áreas cabem em 320 px e passam no axe-core', async ({ page }) =>
   await page.getByRole('button', { name: 'Pessoas' }).first().click();
   await audit('bibliotecária: pessoas');
 });
+
+test('a equipe distingue alunos homônimos sem receber data de nascimento', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await openPeople(page);
+  await page
+    .getByRole('textbox', { name: 'Ou cole as células da planilha com o cabeçalho' })
+    .fill(
+      'matricula;nome;nascimento;turma\n31000001;João Silva;01/01/2010;1º ano A\n31000002;João Silva;02/02/2010;2º ano B',
+    );
+  await page.getByRole('button', { name: 'Conferir arquivo' }).click();
+  await page.getByRole('button', { name: 'Importar 2 alunos' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Lista importada');
+
+  const students = [
+    { registration: '31000001', birth: '2010-01-01', email: 'joao.a@exemplo.test' },
+    { registration: '31000002', birth: '2010-02-02', email: 'joao.b@exemplo.test' },
+  ];
+  const codes: string[] = [];
+  for (const person of students) {
+    await page.getByRole('button', { name: 'Sair da conta' }).click();
+    await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+    await page.getByLabel('Matrícula').fill(person.registration);
+    await page.getByLabel('Data de nascimento').fill(person.birth);
+    await page.getByRole('button', { name: 'Confirmar dados' }).click();
+    await page.getByLabel('E-mail').fill(person.email);
+    await page.getByLabel('Senha', { exact: true }).fill('senha-segura-1');
+    await page.getByLabel('Repita a senha').fill('senha-segura-1');
+    await page.getByRole('button', { name: 'Criar acesso' }).click();
+    await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+    await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+    codes.push(await page.locator('.reservation-code').innerText());
+    await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  }
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
+  const queue = page.locator('.queue-item');
+  await expect(queue).toHaveCount(2);
+  await expect(queue.filter({ hasText: '31000001' })).toContainText('1º ano A');
+  await expect(queue.filter({ hasText: '31000002' })).toContainText('2º ano B');
+
+  for (let index = 0; index < students.length; index++) {
+    await page.getByLabel('Código da reserva ou empréstimo').fill(codes[index]);
+    await page.getByRole('button', { name: 'Buscar código' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('João Silva');
+    await expect(dialog).toContainText(students[index].registration);
+    await expect(dialog).toContainText(index === 0 ? '1º ano A' : '2º ano B');
+    await expect(dialog).not.toContainText(students[index].birth);
+    await page.getByRole('button', { name: 'Voltar' }).click();
+  }
+});
