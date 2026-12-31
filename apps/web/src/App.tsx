@@ -49,7 +49,7 @@ export default function App() {
             <span>
               <strong>
                 Estante<span>Gil</span>
-              </strong>
+              </strong>{' '}
               <small>BIBLIOTECA ESCOLAR</small>
             </span>
           </button>
