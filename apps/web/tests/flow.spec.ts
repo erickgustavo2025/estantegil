@@ -456,7 +456,11 @@ test('as três áreas cabem em 320 px e passam no axe-core', async ({ page }) =>
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(
-      results.violations.map((violation) => `${violation.id}: ${violation.help}`),
+      results.violations.flatMap((violation) =>
+        violation.nodes.map(
+          (node) => `${violation.id}: ${node.target.join(', ')} — ${node.failureSummary}`,
+        ),
+      ),
       `Violação axe-core em ${where}`,
     ).toEqual([]);
   }
@@ -514,7 +518,10 @@ test('a equipe distingue alunos homônimos sem receber data de nascimento', asyn
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await signIn(page, staff.email, staff.password);
   const queue = page.locator('.queue-item');
-  await expect(queue).toHaveCount(2);
+  // A fila também contém a reserva fictícia EG-LUIZA1 criada no seed do teste.
+  await expect(queue).toHaveCount(3);
+  await expect(queue.filter({ hasText: '31000001' })).toHaveCount(1);
+  await expect(queue.filter({ hasText: '31000002' })).toHaveCount(1);
   await expect(queue.filter({ hasText: '31000001' })).toContainText('1º ano A');
   await expect(queue.filter({ hasText: '31000002' })).toContainText('2º ano B');
 
