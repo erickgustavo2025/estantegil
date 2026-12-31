@@ -11,8 +11,8 @@ export function dueStatus(dueAt: string, today = new Date()) {
   return '';
 }
 
-export function dueLabel(dueAt: string) {
-  return [dueStatus(dueAt), 'Devolver até ' + dateLabel(dueAt)].filter(Boolean).join(' · ');
+export function dueLabel(dueAt: string, today = new Date()) {
+  return [dueStatus(dueAt, today), 'Devolver até ' + dateLabel(dueAt)].filter(Boolean).join(' · ');
 }
 
 export function firstLoan(records: Circulation[]) {
