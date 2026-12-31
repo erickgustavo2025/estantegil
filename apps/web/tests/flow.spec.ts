@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.beforeEach(async ({ request }) => {
   const response = await request.post('/api/demo/reset', {
@@ -413,4 +414,65 @@ test('a página de download do app abre sem entrar e entrega o APK', async ({ pa
   expect((await apk.body()).length).toBeGreaterThan(1_000_000);
   await page.getByRole('link', { name: 'Voltar para o login' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
+});
+
+test('as três áreas cabem em 320 px e passam no axe-core', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+
+  async function audit(where: string) {
+    const width = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(
+      width.content,
+      `Rolagem horizontal em ${where}: ${JSON.stringify(width)}`,
+    ).toBeLessThanOrEqual(width.viewport);
+
+    const undersized = await page.locator('body *').evaluateAll((elements) =>
+      elements
+        .filter((element) =>
+          /^(P|H1|H2|H3|LABEL|BUTTON|A|LI|SMALL|STRONG|SPAN)$/.test(element.tagName),
+        )
+        .filter((element) => element.textContent?.trim())
+        .filter((element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return (
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            Number.parseFloat(style.fontSize) < 12
+          );
+        })
+        .map(
+          (element) => `${element.tagName}.${element.className}: ${element.textContent?.trim()}`,
+        ),
+    );
+    expect(undersized, `Texto menor que 12 px em ${where}`).toEqual([]);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      results.violations.map((violation) => `${violation.id}: ${violation.help}`),
+      `Violação axe-core em ${where}`,
+    ).toEqual([]);
+  }
+
+  await page.goto('/');
+  await firstAccess(page);
+  await audit('aluno: catálogo');
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await audit('aluno: minha estante');
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await audit('monitoria: atendimento');
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Pessoas' }).first().click();
+  await audit('bibliotecária: pessoas');
 });
