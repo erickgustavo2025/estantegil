@@ -192,7 +192,9 @@ test('atendimento atualiza a fila ao voltar o foco depois de uma reserva em outr
     await studentPage.getByRole('button', { name: 'Reservar livro', exact: true }).click();
     await expect(studentPage.getByRole('heading', { name: 'Reserva feita!' })).toBeVisible();
 
-    await page.bringToFront();
+    // Browser contexts run independently in Playwright; bringToFront alone does
+    // not blur the staff page. Dispatch the browser focus event the hook listens to.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.locator('.queue-item')).toHaveCount(2);
     await expect(page.locator('.queue-item').filter({ hasText: 'Marina Oliveira' })).toBeVisible();
   } finally {
@@ -450,7 +452,7 @@ test('Minha estante usa plurais e respeita o limite configurado', async ({ page 
   await expect(page.locator('.shelf-summary')).toContainText('0 reservados');
   await expect(page.locator('.shelf-summary')).toContainText('Até 2 livros por vez');
 
-  await page.getByRole('button', { name: 'Catálogo' }).first().click();
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
   await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
   await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
   await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
@@ -458,7 +460,7 @@ test('Minha estante usa plurais e respeita o limite configurado', async ({ page 
   await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
   await expect(page.locator('.shelf-summary')).toContainText('1 reservado');
 
-  await page.getByRole('button', { name: 'Catálogo' }).first().click();
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
   await page.getByRole('button', { name: 'Ver O Cortiço', exact: true }).click();
   await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('limite de 2 livros');
