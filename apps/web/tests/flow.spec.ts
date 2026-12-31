@@ -173,6 +173,33 @@ test('o leitor mantém a janela aberta quando a reserva não está mais disponí
   await expect(dialog.locator('video')).toBeVisible();
 });
 
+test('atendimento atualiza a fila ao voltar o foco depois de uma reserva em outra sessão', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Retiradas' }).click();
+  await expect(page.getByText('Última atualização às')).toBeVisible();
+  await expect(page.locator('.queue-item')).toHaveCount(1); // reserva seed de Luiza
+
+  const studentContext = await context.browser()!.newContext();
+  try {
+    const studentPage = await studentContext.newPage();
+    await studentPage.goto('/');
+    await firstAccess(studentPage);
+    await studentPage.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+    await studentPage.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+    await expect(studentPage.getByRole('heading', { name: 'Reserva feita!' })).toBeVisible();
+
+    await page.bringToFront();
+    await expect(page.locator('.queue-item')).toHaveCount(2);
+    await expect(page.locator('.queue-item').filter({ hasText: 'Marina Oliveira' })).toBeVisible();
+  } finally {
+    await studentContext.close();
+  }
+});
+
 test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
   await page.goto('/');
   await signIn(page, 'monitoria@estantegil.test', staff.password);
