@@ -564,7 +564,6 @@ test('a equipe distingue alunos homônimos sem receber data de nascimento', asyn
     await expect(dialog).not.toContainText(students[index].birth);
     await page.getByRole('button', { name: 'Voltar' }).click();
   }
-  }
 });
 
 test('Minha estante usa plurais e respeita o limite configurado', async ({ page }) => {
