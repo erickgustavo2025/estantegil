@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.beforeEach(async ({ request }) => {
   const response = await request.post('/api/demo/reset', {
@@ -171,6 +172,35 @@ test('o leitor mantém a janela aberta quando a reserva não está mais disponí
   await expect(dialog.getByRole('alert')).toContainText('Reserva cancelada.');
   await dialog.getByRole('button', { name: 'Ler outro código' }).click();
   await expect(dialog.locator('video')).toBeVisible();
+});
+
+test('atendimento atualiza a fila ao voltar o foco depois de uma reserva em outra sessão', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Retiradas' }).click();
+  await expect(page.getByText('Última atualização às')).toBeVisible();
+  await expect(page.locator('.queue-item')).toHaveCount(1); // reserva seed de Luiza
+
+  const studentContext = await context.browser()!.newContext();
+  try {
+    const studentPage = await studentContext.newPage();
+    await studentPage.goto('/');
+    await firstAccess(studentPage);
+    await studentPage.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+    await studentPage.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+    await expect(studentPage.getByRole('heading', { name: 'Reserva feita!' })).toBeVisible();
+
+    // Browser contexts run independently in Playwright; bringToFront alone does
+    // not blur the staff page. Dispatch the browser focus event the hook listens to.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.queue-item')).toHaveCount(2);
+    await expect(page.locator('.queue-item').filter({ hasText: 'Marina Oliveira' })).toBeVisible();
+  } finally {
+    await studentContext.close();
+  }
 });
 
 test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
@@ -413,4 +443,147 @@ test('a página de download do app abre sem entrar e entrega o APK', async ({ pa
   expect((await apk.body()).length).toBeGreaterThan(1_000_000);
   await page.getByRole('link', { name: 'Voltar para o login' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar no EstanteGil' })).toBeVisible();
+});
+
+test('as três áreas cabem em 320 px e passam no axe-core', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+
+  async function audit(where: string) {
+    const width = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(
+      width.content,
+      `Rolagem horizontal em ${where}: ${JSON.stringify(width)}`,
+    ).toBeLessThanOrEqual(width.viewport);
+
+    const undersized = await page.locator('body *').evaluateAll((elements) =>
+      elements
+        .filter((element) =>
+          /^(P|H1|H2|H3|LABEL|BUTTON|A|LI|SMALL|STRONG|SPAN)$/.test(element.tagName),
+        )
+        .filter((element) => element.textContent?.trim())
+        .filter((element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return (
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            Number.parseFloat(style.fontSize) < 12
+          );
+        })
+        .map(
+          (element) => `${element.tagName}.${element.className}: ${element.textContent?.trim()}`,
+        ),
+    );
+    expect(undersized, `Texto menor que 12 px em ${where}`).toEqual([]);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      results.violations.flatMap((violation) =>
+        violation.nodes.map(
+          (node) => `${violation.id}: ${node.target.join(', ')} — ${node.failureSummary}`,
+        ),
+      ),
+      `Violação axe-core em ${where}`,
+    ).toEqual([]);
+  }
+
+  await page.goto('/');
+  await firstAccess(page);
+  await audit('aluno: catálogo');
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await audit('aluno: minha estante');
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, 'monitoria@estantegil.test', staff.password);
+  await audit('monitoria: atendimento');
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Pessoas' }).first().click();
+  await audit('bibliotecária: pessoas');
+});
+
+test('a equipe distingue alunos homônimos sem receber data de nascimento', async ({ page }) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await openPeople(page);
+  await page
+    .getByRole('textbox', { name: 'Ou cole as células da planilha com o cabeçalho' })
+    .fill(
+      'matricula;nome;nascimento;turma\n31000001;João Silva;01/01/2010;1º ano A\n31000002;João Silva;02/02/2010;2º ano B',
+    );
+  await page.getByRole('button', { name: 'Conferir arquivo' }).click();
+  await page.getByRole('button', { name: 'Importar 2 alunos' }).click();
+  await expect(page.getByRole('status').first()).toContainText('Lista importada');
+
+  const students = [
+    { registration: '31000001', birth: '2010-01-01', email: 'joao.a@exemplo.test' },
+    { registration: '31000002', birth: '2010-02-02', email: 'joao.b@exemplo.test' },
+  ];
+  const codes: string[] = [];
+  for (const person of students) {
+    await page.getByRole('button', { name: 'Sair da conta' }).click();
+    await page.getByRole('button', { name: 'Primeiro acesso' }).click();
+    await page.getByLabel('Matrícula').fill(person.registration);
+    await page.getByLabel('Data de nascimento').fill(person.birth);
+    await page.getByRole('button', { name: 'Confirmar dados' }).click();
+    await page.getByLabel('E-mail').fill(person.email);
+    await page.getByLabel('Senha', { exact: true }).fill('senha-segura-1');
+    await page.getByLabel('Repita a senha').fill('senha-segura-1');
+    await page.getByRole('button', { name: 'Criar acesso' }).click();
+    await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+    await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+    codes.push(await page.locator('.reservation-code').innerText());
+    await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  }
+
+  await page.getByRole('button', { name: 'Sair da conta' }).click();
+  await signIn(page, staff.email, staff.password);
+  const queue = page.locator('.queue-item');
+  // A fila também contém a reserva fictícia EG-LUIZA1 criada no seed do teste.
+  await expect(queue).toHaveCount(3);
+  await expect(queue.filter({ hasText: '31000001' })).toHaveCount(1);
+  await expect(queue.filter({ hasText: '31000002' })).toHaveCount(1);
+  await expect(queue.filter({ hasText: '31000001' })).toContainText('1º ano A');
+  await expect(queue.filter({ hasText: '31000002' })).toContainText('2º ano B');
+
+  for (let index = 0; index < students.length; index++) {
+    await page.getByLabel('Código da reserva ou empréstimo').fill(codes[index]);
+    await page.getByRole('button', { name: 'Buscar código' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('João Silva');
+    await expect(dialog).toContainText(students[index].registration);
+    await expect(dialog).toContainText(index === 0 ? '1º ano A' : '2º ano B');
+    await expect(dialog).not.toContainText(students[index].birth);
+    await page.getByRole('button', { name: 'Voltar' }).click();
+  }
+});
+
+test('Minha estante usa plurais e respeita o limite configurado', async ({ page }) => {
+  await page.goto('/');
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('0 reservados');
+  await expect(page.locator('.shelf-summary')).toContainText('Até 2 livros por vez');
+
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('1 reservado');
+
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
+  await page.getByRole('button', { name: 'Ver O Cortiço', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('limite de 2 livros');
 });
