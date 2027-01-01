@@ -174,6 +174,35 @@ test('o leitor mantém a janela aberta quando a reserva não está mais disponí
   await expect(dialog.locator('video')).toBeVisible();
 });
 
+test('atendimento atualiza a fila ao voltar o foco depois de uma reserva em outra sessão', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await signIn(page, staff.email, staff.password);
+  await page.getByRole('button', { name: 'Retiradas' }).click();
+  await expect(page.getByText('Última atualização às')).toBeVisible();
+  await expect(page.locator('.queue-item')).toHaveCount(1); // reserva seed de Luiza
+
+  const studentContext = await context.browser()!.newContext();
+  try {
+    const studentPage = await studentContext.newPage();
+    await studentPage.goto('/');
+    await firstAccess(studentPage);
+    await studentPage.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+    await studentPage.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+    await expect(studentPage.getByRole('heading', { name: 'Reserva feita!' })).toBeVisible();
+
+    // Browser contexts run independently in Playwright; bringToFront alone does
+    // not blur the staff page. Dispatch the browser focus event the hook listens to.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.queue-item')).toHaveCount(2);
+    await expect(page.locator('.queue-item').filter({ hasText: 'Marina Oliveira' })).toBeVisible();
+  } finally {
+    await studentContext.close();
+  }
+});
+
 test('a monitoria publica no mural e a aluna lê o aviso', async ({ page }) => {
   await page.goto('/');
   await signIn(page, 'monitoria@estantegil.test', staff.password);
@@ -535,4 +564,27 @@ test('a equipe distingue alunos homônimos sem receber data de nascimento', asyn
     await expect(dialog).not.toContainText(students[index].birth);
     await page.getByRole('button', { name: 'Voltar' }).click();
   }
+  }
+});
+
+test('Minha estante usa plurais e respeita o limite configurado', async ({ page }) => {
+  await page.goto('/');
+  await firstAccess(page);
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('0 reservados');
+  await expect(page.locator('.shelf-summary')).toContainText('Até 2 livros por vez');
+
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
+  await page.getByRole('button', { name: 'Ver Dom Casmurro', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await page.getByRole('button', { name: 'Entendi, até a biblioteca' }).click();
+  await page.getByRole('button', { name: 'Minha estante' }).first().click();
+  await expect(page.locator('.shelf-summary')).toContainText('1 emprestado');
+  await expect(page.locator('.shelf-summary')).toContainText('1 reservado');
+
+  await page.getByRole('button', { name: 'Explorar' }).first().click();
+  await page.getByRole('button', { name: 'Ver O Cortiço', exact: true }).click();
+  await page.getByRole('button', { name: 'Reservar livro', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('limite de 2 livros');
 });
